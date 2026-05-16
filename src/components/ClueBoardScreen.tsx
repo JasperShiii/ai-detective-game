@@ -11,15 +11,15 @@ export default function ClueBoardScreen() {
   const texts = t[lang];
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+    <div className="flex flex-col h-full">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">
         <button onClick={() => setGameStage('suspects')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
           <ChevronLeft className="w-6 h-6 text-primary" />
         </button>
         <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.clue_title}</h2>
       </div>
 
-      <div className="flex-1 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         {evidence.map((item, idx) => (
           <motion.div
             key={item.id}

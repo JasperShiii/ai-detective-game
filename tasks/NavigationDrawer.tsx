@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGameStore } from '../store/gameStore';
-import { Menu, X, Globe, Users, FileText, Target, FileSearch } from 'lucide-react';
+import { Menu, X, Globe, Users, FileText, Target, FileSearch, Home } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '../lib/i18n';
 import { cn } from '../lib/utils';
@@ -11,10 +11,11 @@ export default function NavigationDrawer() {
   const setLanguage = useGameStore(state => state.setLanguage);
   const gameStage = useGameStore(state => state.gameStage);
   const setGameStage = useGameStore(state => state.setGameStage);
+  const quitToHome = useGameStore(state => state.quitToHome);
   
   const texts = t[lang];
 
-  if (gameStage === 'intro') return null;
+  if (gameStage === 'intro' || gameStage === 'history') return null;
 
   const navigateTo = (stage: any) => {
     setGameStage(stage);
@@ -30,7 +31,7 @@ export default function NavigationDrawer() {
 
   return (
     <>
-      <div className="fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
+      <div className="absolute top-4 w-full left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
         <button 
           onClick={() => setIsOpen(true)}
           className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
@@ -41,7 +42,7 @@ export default function NavigationDrawer() {
 
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-50 flex justify-center pointer-events-none">
+          <div className="absolute inset-0 z-50 flex justify-center pointer-events-none">
             <div className="w-full max-w-md h-full relative pointer-events-auto">
               <motion.div
                 initial={{ opacity: 0 }}
@@ -86,10 +87,20 @@ export default function NavigationDrawer() {
                 })}
               </div>
 
-              <div className="p-4 border-t border-secondary/30">
+              <div className="p-4 border-t border-secondary/30 space-y-3">
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    quitToHome();
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-2 bg-danger/10 border border-danger/50 text-danger rounded hover:bg-danger/20 transition-colors text-sm font-bold"
+                >
+                  <Home className="w-4 h-4" />
+                  {lang === 'zh' ? '退出当前案件' : 'Quit Case'}
+                </button>
                 <button
                   onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
-                  className="w-full flex items-center justify-center gap-2 py-2 bg-panel border border-secondary/50 rounded hover:bg-secondary/20 transition-colors text-sm"
+                  className="w-full flex items-center justify-center gap-2 py-2 bg-panel border border-secondary/50 rounded hover:bg-secondary/20 transition-colors text-sm text-[hsl(var(--foreground))]"
                 >
                   <Globe className="w-4 h-4" />
                   {lang === 'zh' ? 'English' : '中文'}

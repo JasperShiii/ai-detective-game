@@ -1,12 +1,13 @@
 import { useGameStore } from '../store/gameStore';
 import { motion } from 'framer-motion';
-import { CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { CheckCircle, XCircle, RefreshCw, RotateCcw } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { t } from '../lib/i18n';
 
 export default function ConclusionScreen() {
   const won = useGameStore(state => state.won);
-  const initGame = useGameStore(state => state.initGame);
+  const startCase = useGameStore(state => state.startCase);
+  const currentCaseId = useGameStore(state => state.currentCaseId);
   const caseInfo = useGameStore(state => state.caseInfo);
   const suspects = useGameStore(state => state.suspects);
   const lang = useGameStore(state => state.lang);
@@ -20,9 +21,10 @@ export default function ConclusionScreen() {
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen p-6 pt-12 overflow-y-auto"
+      className="flex flex-col h-full relative"
     >
-      <div className="flex flex-col items-center text-center mb-8">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">
+        <div className="flex flex-col items-center text-center mb-8">
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
@@ -46,8 +48,9 @@ export default function ConclusionScreen() {
         <h3 className="text-primary font-bold mb-3 border-b border-secondary/50 pb-2">{texts.con_truth}</h3>
         <p className="text-sm leading-relaxed">
           {texts.con_truth_desc
-            .replace('{name}', killer?.name[lang])
-            .replace('{identity}', killer?.identity[lang])}
+            .replace('{name}', killer?.name[lang] || '')
+            .replace('{identity}', killer?.identity[lang] || '')
+            .replace('{truth}', caseInfo.truth[lang])}
         </p>
       </div>
 
@@ -72,17 +75,23 @@ export default function ConclusionScreen() {
           </div>
         </div>
       </div>
+      </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
-        <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex justify-center">
-          <button
-            onClick={initGame}
-            className="w-full py-3 bg-panel border border-secondary text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20"
-          >
-            <RefreshCw className="w-5 h-5" />
-            {texts.con_restart}
-          </button>
-        </div>
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+        <button
+          onClick={() => currentCaseId && startCase(currentCaseId)}
+          className="flex-1 py-3 bg-panel border border-secondary text-secondary-foreground rounded flex items-center justify-center gap-2 active:bg-secondary/20 text-[hsl(var(--foreground))]"
+        >
+          <RotateCcw className="w-4 h-4" />
+          {lang === 'zh' ? '重开此案' : 'Replay'}
+        </button>
+        <button
+          onClick={() => startCase()}
+          className="flex-1 py-3 bg-primary/20 border border-primary text-primary rounded flex items-center justify-center gap-2 active:bg-primary/30 font-bold"
+        >
+          <RefreshCw className="w-4 h-4" />
+          {texts.con_restart}
+        </button>
       </div>
     </motion.div>
   );

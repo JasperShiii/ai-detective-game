@@ -114,8 +114,8 @@ export default function InvestigationScreen() {
   };
 
   return (
-    <div className="flex flex-col h-screen relative">
-      <div className="flex items-center justify-between p-4 border-b border-secondary/30 bg-background/95 backdrop-blur z-10">
+    <div className="flex flex-col h-full relative">
+      <div className="flex items-center justify-between p-4 border-b border-secondary/30 bg-background/95 shrink-0 z-10">
         <button onClick={() => { handleStop(); setGameStage('suspects'); }} className="p-2 -ml-2 active:bg-secondary/20 rounded">
           <ChevronLeft className="w-6 h-6 text-primary" />
         </button>
@@ -126,7 +126,7 @@ export default function InvestigationScreen() {
         <div className="w-10"></div> {/* Spacer for alignment since menu is absolute top right */}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
         {suspect.activeRAG.length > 0 && (
           <div className="flex justify-center mb-4">
             <div className="bg-primary/10 border border-primary/30 px-3 py-2 rounded text-xs text-primary flex items-start gap-2 max-w-[90%] shadow-primary-soft">
@@ -150,7 +150,7 @@ export default function InvestigationScreen() {
 
         {suspect.chatHistory.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[80%] p-3 rounded-lg text-sm leading-relaxed ${
+            <div className={`max-w-[85%] md:max-w-[560px] p-3 rounded-lg text-sm leading-relaxed ${
               msg.role === 'user' 
                 ? 'bg-panel border border-secondary/30 text-[hsl(var(--foreground))] rounded-tr-none shadow-sm' 
                 : 'bg-background border border-primary/30 text-[hsl(var(--foreground))] rounded-tl-none shadow-primary-soft'
@@ -166,7 +166,7 @@ export default function InvestigationScreen() {
 
         {isStreaming && (
           <div className="flex justify-start">
-            <div className="max-w-[80%] p-3 rounded-lg text-sm leading-relaxed bg-background border border-primary/30 text-[hsl(var(--foreground))] rounded-tl-none shadow-primary-soft">
+            <div className="max-w-[85%] md:max-w-[560px] p-3 rounded-lg text-sm leading-relaxed bg-background border border-primary/30 text-[hsl(var(--foreground))] rounded-tl-none shadow-primary-soft">
               <Streamdown parseIncompleteMarkdown isAnimating={true}>{streamContent}</Streamdown>
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function InvestigationScreen() {
         <div ref={chatEndRef} />
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 p-4 bg-background border-t border-secondary/30">
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30">
         <div className="flex items-end gap-2">
           <button
             onClick={() => setShowTools(true)}

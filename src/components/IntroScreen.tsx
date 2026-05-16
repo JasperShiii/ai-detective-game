@@ -14,9 +14,9 @@ export default function IntroScreen() {
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col items-center justify-center min-h-screen p-6 text-center relative"
+      className="flex flex-col items-center justify-center h-full p-6 text-center relative overflow-y-auto"
     >
-      <div className="absolute top-4 w-full max-w-md mx-auto left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
+      <div className="absolute top-4 w-full left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
         <button
           onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
           className="pointer-events-auto px-4 py-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform flex items-center gap-2"
@@ -36,7 +36,7 @@ export default function IntroScreen() {
           <Search className="w-12 h-12 text-primary" />
         </div>
         <h1 className="text-3xl font-bold text-primary mb-4 tracking-wider text-shadow-glow">{texts.intro_title}</h1>
-        <div className="text-secondary-foreground text-sm leading-relaxed text-[hsl(var(--foreground))/80] whitespace-pre-line">
+        <div className="text-secondary-foreground text-sm leading-relaxed text-[hsl(var(--foreground))/80] whitespace-pre-line max-w-md mx-auto">
           {texts.intro_desc}
         </div>
       </motion.div>
@@ -45,7 +45,7 @@ export default function IntroScreen() {
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.6 }}
-        className="w-full space-y-4"
+        className="w-full max-w-xs mx-auto space-y-4"
       >
         <button
           onClick={() => startCase()}

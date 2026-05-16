@@ -21,16 +21,16 @@ export default function SuspectsScreen() {
     <motion.div 
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      className="flex flex-col min-h-screen pb-24 relative"
+      className="flex flex-col h-full relative"
     >
-      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">
         <button onClick={() => setGameStage('background')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
           <ChevronLeft className="w-6 h-6 text-primary" />
         </button>
         <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.suspects_title}</h2>
       </div>
       
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 p-6 flex-1 overflow-y-auto custom-scrollbar">
         {suspects.map((suspect, index) => (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -68,23 +68,21 @@ export default function SuspectsScreen() {
         ))}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
-        <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
-          <button
-            onClick={() => setGameStage('clue_board')}
-            className="flex-1 py-3 bg-panel border border-secondary/50 text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20 transition-colors"
-          >
-            <FileText className="w-4 h-4" />
-            {texts.nav_clues}
-          </button>
-          <button
-            onClick={() => setGameStage('accusation')}
-            className="flex-1 py-3 bg-danger/20 border border-danger text-danger rounded flex items-center justify-center gap-2 active:bg-danger/30 transition-colors"
-          >
-            <Target className="w-4 h-4" />
-            {texts.acc_title}
-          </button>
-        </div>
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+        <button
+          onClick={() => setGameStage('clue_board')}
+          className="flex-1 py-3 bg-panel border border-secondary/50 text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20 transition-colors"
+        >
+          <FileText className="w-4 h-4" />
+          {texts.nav_clues}
+        </button>
+        <button
+          onClick={() => setGameStage('accusation')}
+          className="flex-1 py-3 bg-danger/20 border border-danger text-danger rounded flex items-center justify-center gap-2 active:bg-danger/30 transition-colors"
+        >
+          <Target className="w-4 h-4" />
+          {texts.acc_title}
+        </button>
       </div>
     </motion.div>
   );

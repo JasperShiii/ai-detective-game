@@ -15,11 +15,12 @@ export default function BackgroundScreen() {
     <motion.div 
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col min-h-screen p-6 pt-16"
+      className="flex flex-col h-full"
     >
-      <h2 className="text-2xl font-bold text-primary mb-8 border-b border-secondary/50 pb-4">{texts.bg_title}</h2>
-      
-      <div className="space-y-6 flex-1">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">
+        <h2 className="text-2xl font-bold text-primary mb-8 border-b border-secondary/50 pb-4">{texts.bg_title}</h2>
+        
+        <div className="space-y-6">
         <div className="bg-panel p-4 rounded border border-secondary/30 shadow-md">
           <p className="text-sm leading-relaxed text-[hsl(var(--foreground))]">
             {caseInfo.background[lang]}
@@ -50,15 +51,18 @@ export default function BackgroundScreen() {
               <div className="text-sm">{caseInfo.victim[lang]}</div>
             </div>
           </div>
+          </div>
         </div>
       </div>
-
-      <button
-        onClick={() => setGameStage('suspects')}
-        className="w-full py-3 mt-8 bg-primary/20 border border-primary text-primary rounded active:scale-95 transition-transform"
-      >
-        {texts.bg_btn}
-      </button>
+      
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+        <button
+          onClick={() => setGameStage('suspects')}
+          className="w-full py-3 bg-primary/20 border border-primary text-primary rounded active:scale-95 transition-transform font-bold tracking-wide"
+        >
+          {texts.bg_btn}
+        </button>
+      </div>
     </motion.div>
   );
 }

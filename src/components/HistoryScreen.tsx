@@ -15,15 +15,15 @@ export default function HistoryScreen() {
   const emptyText = lang === 'zh' ? '暂无历史案件。快去侦破你的第一个案件吧！' : 'No history yet. Go solve your first case!';
 
   return (
-    <div className="flex flex-col min-h-screen relative">
-      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+    <div className="flex flex-col h-full relative">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">
         <button onClick={() => setGameStage('intro')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
           <ChevronLeft className="w-6 h-6 text-primary" />
         </button>
         <h2 className="font-bold text-primary flex-1 text-center pr-8">{title}</h2>
       </div>
 
-      <div className="flex-1 p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
         {history.length === 0 ? (
           <div className="text-center text-secondary py-12 px-4 leading-relaxed">
             {emptyText}
