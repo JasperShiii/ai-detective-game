@@ -1,2044 +1,4 @@
-uare, ChevronRight, ChevronLeft, FileText, Target } from 'lucide-react';
-     4 import { t } from '../lib/i18n';
-     5 import { cn } from '../lib/utils';
-     6 
-     7 export default function SuspectsScreen() {
-     8   const setGameStage = useGameStore(state => state.setGameStage);
-     9   const suspectsObj = useGameStore(state => state.suspects);
-    10   const suspects = Object.values(suspectsObj);
-    11   const setCurrentSuspectId = useGameStore(state => state.setCurrentSuspectId);
-    12   const lang = useGameStore(state => state.lang);
-    13   const texts = t[lang];
-    14 
-    15   const handleSuspectClick = (id: string) => {
-    16     setCurrentSuspectId(id);
-    17     setGameStage('investigation');
-    18   };
-    19 
-    20   return (
-    21     <motion.div 
-    22       initial={{ opacity: 0, x: 20 }}
-    23       animate={{ opacity: 1, x: 0 }}
-    24       className="flex flex-col min-h-screen pb-24 relative"
-    25     >
-    26       <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
-    27         <button onClick={() => setGameStage('background')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
-    28           <ChevronLeft className="w-6 h-6 text-primary" />
-    29         </button>
-    30         <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.suspects_title}</h2>
-    31       </div>
-    32       
-    33       <div className="space-y-4 p-6">
-    34         {suspects.map((suspect, index) => (
-    35           <motion.div
-    36             initial={{ opacity: 0, y: 10 }}
-    37             animate={{ opacity: 1, y: 0 }}
-    38             transition={{ delay: index * 0.1 }}
-    39             key={suspect.id}
-    40             onClick={() => handleSuspectClick(suspect.id)}
-    41             className={cn(
-    42               "flex items-center gap-4 p-4 rounded border bg-panel cursor-pointer active:scale-95 transition-all",
-    43               suspect.chatCount > 0 ? "border-secondary/50" : "border-primary/50 hover:border-primary shadow-[0_0_8px_rgba(212,165,116,0.1)]"
-    44             )}
-    45           >
-    46             <div className={cn(
-    47               "w-12 h-12 rounded-full border flex items-center justify-center text-xl shrink-0",
-    48               suspect.avatarColor
-    49             )}>
-    50               {suspect.avatar}
-    51             </div>
-    52             
-    53             <div className="flex-1">
-    54               <div className="flex items-center justify-between">
-    55                 <h3 className="font-bold text-[hsl(var(--foreground))]">{suspect.name[lang]}</h3>
-    56                 {suspect.chatCount > 0 && (
-    57                   <span className="text-xs text-secondary flex items-center gap-1">
-    58                     <MessageSquare className="w-3 h-3" />
-    59                     {suspect.chatCount}{texts.suspects_chat_count}
-    60                   </span>
-    61                 )}
-    62               </div>
-    63               <p className="text-xs text-[hsl(var(--foreground))/70] mt-1">{suspect.identity[lang]} · {suspect.trait[lang]}</p>
-    64             </div>
-    65             
-    66             <ChevronRight className="w-5 h-5 text-secondary shrink-0" />
-    67           </motion.div>
-    68         ))}
-    69       </div>
-    70 
-    71       <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
-    72         <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
-    73           <button
-    74             onClick={() => setGameStage('clue_board')}
-    75             className="flex-1 py-3 bg-panel border border-secondary/50 text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20 transition-colors"
-    76           >
-    77             <FileText className="w-4 h-4" />
-    78             {texts.nav_clues}
-    79           </button>
-    80           <button
-    81             onClick={() => setGameStage('accusation')}
-    82             className="flex-1 py-3 bg-danger/20 border border-danger text-danger rounded flex items-center justify-center gap-2 active:bg-danger/30 transition-colors"
-    83           >
-    84             <Target className="w-4 h-4" />
-    85             {texts.acc_title}
-    86           </button>
-    87         </div>
-    88       </div>
-    89     </motion.div>
-    90   );
-    91 }
-    92 
-
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[1, 30], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx:
-     1 import { useState } from 'react';
-     2 import { useGameStore } from '../store/gameStore';
-     3 import { motion, AnimatePresence } from 'framer-motion';
-     4 import { ChevronLeft, Target } from 'lucide-react';
-     5 import { t } from '../lib/i18n';
-     6 import { cn } from '../lib/utils';
-     7 
-     8 export default function AccusationScreen() {
-     9   const setGameStage = useGameStore(state => state.setGameStage);
-    10   const suspectsObj = useGameStore(state => state.suspects);
-    11   const suspects = Object.values(suspectsObj);
-    12   const makeAccusation = useGameStore(state => state.makeAccusation);
-    13   const lang = useGameStore(state => state.lang);
-    14   const texts = t[lang];
-    15 
-    16   const [selectedId, setSelectedId] = useState<string | null>(null);
-    17   const [showConfirm, setShowConfirm] = useState(false);
-    18 
-    19   const handleConfirm = () => {
-    20     if (selectedId) {
-    21       makeAccusation(selectedId);
-    22     }
-    23   };
-    24 
-    25   return (
-    26     <div className="flex flex-col min-h-screen relative">
-    27       <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
-    28         <button onClick={() => setGameStage('suspects')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
-    29           <ChevronLeft className="w-6 h-6 text-primary" />
-    30         </button>
-
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[18, 40], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx:
-    18 
-    19   return (
-    20     <motion.div 
-    21       initial={{ opacity: 0 }}
-    22       animate={{ opacity: 1 }}
-    23       className="flex flex-col min-h-screen p-6 pt-12 pb-24"
-    24     >
-    25       <div className="flex flex-col items-center text-center mb-8">
-    26         <motion.div
-    27           initial={{ scale: 0 }}
-    28           animate={{ scale: 1 }}
-    29           transition={{ type: "spring", damping: 12 }}
-    30           className={cn(
-    31             "w-20 h-20 rounded-full flex items-center justify-center mb-4",
-    32             won ? "bg-green-500/20 text-green-500" : "bg-danger/20 text-danger"
-    33           )}
-    34         >
-    35           {won ? <CheckCircle className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
-    36         </motion.div>
-    37         <h2 className={cn("text-3xl font-bold", won ? "text-green-500" : "text-danger")}>
-    38           {won ? texts.con_win_title : texts.con_lose_title}
-    39         </h2>
-    40         <p className="mt-2 text-[hsl(var(--foreground))/80]">
-
-
-</observation>
-<action>
-**CmdRunAction (source=EventSource.AGENT, is_input=False)**
-COMMAND:
-cd /workspace/app-bnmxw13s9p8h && npm run lint && npm run build
-</action>
-<observation>
-**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
-  "exit_code": 0,
-  "pid": -1,
-  "username": null,
-  "hostname": null,
-  "working_dir": "/workspace/app-bnmxw13s9p8h",
-  "py_interpreter_path": null,
-  "prefix": "",
-  "suffix": "\n[The command completed with exit code 0.]"
-})**
---BEGIN AGENT OBSERVATION--
-
-Rebuilding...
-
-Done in 493ms.
-Checked 19 files in 1866ms. No fixes applied.
-Do not use this command, only use lint to check
-[The command completed with exit code 0.]
-[Current working directory: /workspace/app-bnmxw13s9p8h]
---END AGENT OBSERVATION--
-</observation>
-<observation>
-Command `bash /workspace/.miaoda/commit.sh app-bnmxw13s9p8h SVNTVUU6ICMgSXNzdWUK5L+u5aSN57uT566X6aG16Z2i57y65bCR5rua5Yqo5p2h5a+86Ie05peg5rOV6ZiF6K+75YWo6YOo5YaF5a6555qE6Zeu6aKYCg==` executed with exit code 0.
-</observation>
-<action>
-**MCPAction**
-NAME: get_app_detail
-ARGUMENTS: {'appId': 'app-bnmxw13s9p8h', 'userId': 'user-bnmxupqual8g'}
-</action>
-<observation>
-**MCPObservation**
-NAME: get_app_detail
-RESULTS: {"appCreateWay":"SOURCECODE","appDesc":"","appFocus":"DESIGNING","appId":"app-bnmxw13s9p8h","name":"Unmasking AI's Lies","pluginConfigs":[{"authFieldKeys":[],"isConfig":false,"isSupport":false,"pluginKey":"b17b019e-e71c-457f-93ef-619824a3e6db","pluginName":"Large language Model"}],"type":"GAME","versionDesc":"修复结算页面缺少滚动条导致无法阅读全部内容的问题","versionId":"app_version-bnpl31wb4xz4","versionLabel":"v7"}
-</observation>
-<action>
-AgentFinishAction(final_thought='# Summary\n我已经修复了“指认凶手后”（Conclusion 页面）缺少滚动条的问题。\n此前由于全局为了固定全屏应用禁用了滚动，导致内容过长时无法上下滑动。我已经将应用主容器修改为独立的可滚动区域，并为该结算页面底部增加了专门的安全内边距（Padding Bottom），现在即便真相说明和AI知识总结的内容再多，你也可以顺畅地上下滚动进行阅读，底部的“重新开始新案件”按钮也不会遮挡任何文字。', commit_message='# Issue\n修复结算页面缺少滚动条导致无法阅读全部内容的问题', task_completed='true', outputs={'status': 'success', 'behavior': 'code_tool', 'suggested_questions': [{'title': '丰富真相内容', 'query': '能否为案件真相配上一张现场的复原图或者线索连接图？'}, {'title': '导出分析报告', 'query': '结案后，我希望能把这一次的整个审讯和复盘过程导出为长截图或者PDF'}, {'title': '新增案件', 'query': '现在的案件已经破了，能不能利用AI生成一个完全不同的新谋杀案剧情？'}], 'type': 'standard_script', 'finish_type': 'end_code', 'button_actions': [{'type': 'button', 'event': {'args': {'versionId': 'app_version-bnpl31wb4xz4', 'versionDesc': '修复结算页面缺少滚动条导致无法阅读全部内容的问题', 'versionLabel': 'v7'}, 'name': 'rollback'}, 'label': 'Restore', 'value': 'Restore'}], 'app_id': 'app-bnmxw13s9p8h', 'version_id': 'app_version-bnpl31wb4xz4', 'user_id': 'user-bnmxupqual8g', 'summary': '# Summary\n我已经修复了“指认凶手后”（Conclusion 页面）缺少滚动条的问题。\n此前由于全局为了固定全屏应用禁用了滚动，导致内容过长时无法上下滑动。我已经将应用主容器修改为独立的可滚动区域，并为该结算页面底部增加了专门的安全内边距（Padding Bottom），现在即便真相说明和AI知识总结的内容再多，你也可以顺畅地上下滚动进行阅读，底部的“重新开始新案件”按钮也不会遮挡任何文字。# Issue\n修复结算页面缺少滚动条导致无法阅读全部内容的问题'}, thought='# Summary\n我已经修复了“指认凶手后”（Conclusion 页面）缺少滚动条的问题。\n此前由于全局为了固定全屏应用禁用了滚动，导致内容过长时无法上下滑动。我已经将应用主容器修改为独立的可滚动区域，并为该结算页面底部增加了专门的安全内边距（Padding Bottom），现在即便真相说明和AI知识总结的内容再多，你也可以顺畅地上下滚动进行阅读，底部的“重新开始新案件”按钮也不会遮挡任何文字。\n\n# Issue\n修复结算页面缺少滚动条导致无法阅读全部内容的问题\n\n# Suggested Questions\n- title: 丰富真相内容; query: 能否为案件真相配上一张现场的复原图或者线索连接图？\n- title: 导出分析报告; query: 结案后，我希望能把这一次的整个审讯和复盘过程导出为长截图或者PDF\n- title: 新增案件; query: 现在的案件已经破了，能不能利用AI生成一个完全不同的新谋杀案剧情？\n\nEND_CODE', action=<ActionType.FINISH: 'finish'>)
-</action>
-<action>
-**MessageAction** (source=EventSource.USER)
-CONTENT: 1. 点击重新开始新案件之后还是老案件，没有随机再生成新案件。2. 老案件没有案件记录，应该在完成后有一个历史案件记录（包含案件的名称）方便用户可以重新回顾之前的结果或者重开这个案件。3. 用户可以随时有一个退出当前案件并退回最初始主界面的按钮
-</action>
-<action>
-**RecallAction**
-QUERY: 1. 点击重新开始新案件之后还是老案件，没有随机再生成新案件。2. 老案件没有案件记录，应该在完成后
-</action>
-<action>
-**MessageAction** (source=EventSource.AGENT)
-CONTENT: 收到，我将修复以下问题：1. 重新开始时随机生成新案件；2. 添加历史案件记录功能（含案件名称）；3. 增加随时退出当前案件并返回主界面的按钮，马上为您处理！
-</action>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/data/cases.ts]
-Thought: 
-Command: create
-Created File with Text:
-```
-import { Suspect, Evidence, CaseInfo } from '../store/gameStore';
-
-export interface CaseData {
-  id: string;
-  name: { zh: string; en: string };
-  caseInfo: CaseInfo;
-  suspects: Array<Omit<Suspect, 'chatHistory' | 'chatCount' | 'injectedSystem' | 'activeRAG'>>;
-  evidence: Evidence[];
-}
-
-export const CASES: CaseData[] = [
-  {
-    id: 'c1',
-    name: { zh: '雷霆庄园谋杀案', en: 'Thunder Manor Murder' },
-    caseInfo: {
-      background: { 
-        zh: '著名的雷霆庄园发生了一起命案。年轻的庄园主在自己的卧室里离奇死亡。警方初步判断死因为突发心脏病，但你作为著名的AI侦探，受死者家属委托，觉得事情没有那么简单...',
-        en: 'A murder occurred at the famous Thunder Manor. The young master died mysteriously in his bedroom. Police suspect a sudden heart attack, but as a renowned AI detective hired by the family, you feel something is off...'
-      },
-      time: { zh: '昨晚 22:00 左右', en: 'Last night around 22:00' },
-      location: { zh: '雷霆庄园，少爷卧室', en: 'Thunder Manor, Young Master\'s Bedroom' },
-      victim: { zh: '庄园主少爷', en: 'Young Master' },
-      trueKillerId: 's2'
-    },
-    suspects: [
-      {
-        id: 's1',
-        name: { zh: '李管家', en: 'Butler Lee' },
-        identity: { zh: '庄园老管家', en: 'Old Butler' },
-        trait: { zh: '傲慢且守规矩', en: 'Arrogant & Strict' },
-        avatar: '🤵',
-        avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-        isKiller: false,
-        basePrompt: { 
-          zh: '你是庄园的李管家，傲慢且极其看重规矩。你觉得少爷（受害者）最近很浮躁。你案发时（晚上10点）在酒窖盘点红酒，但没有人作证。你不是凶手，但你不想被警察当作第一嫌疑人，因此会适当掩饰自己独自在酒窖的事实。请用中文回答。', 
-          en: 'You are Butler Lee, arrogant and strict. You think the young master (victim) was reckless recently. At the time of the crime (10 PM), you were taking inventory in the wine cellar alone, with no witnesses. You are NOT the killer, but you do not want to be the prime suspect, so you try to hide the fact that you were alone. Reply in English.'
-        },
-        paramTemp: 30,
-        paramTopP: 80,
-      },
-      {
-        id: 's2',
-        name: { zh: '林医生', en: 'Dr. Lin' },
-        identity: { zh: '私人医生', en: 'Private Doctor' },
-        trait: { zh: '冷静且严谨', en: 'Calm & Precise' },
-        avatar: '👨‍⚕️',
-        avatarColor: 'border-green-500 text-green-500 bg-green-500/10',
-        isKiller: true,
-        basePrompt: {
-          zh: '你是受害者的私人林医生，冷静严谨。你是真正的凶手。你在晚上10点用医用氯化钾伪装成心脏病发作毒杀了受害者。你会极力掩饰这一点，编造案发时你在自己房间整理医药箱的谎言。如果被逼问，你会表现得很镇定并用医学术语混淆视听。如果玩家挂载了你的【购买记录】，你需要强行解释为正常的医用采购，但表现出心虚。请用中文回答。',
-          en: 'You are Dr. Lin, the private doctor, calm and precise. You are the REAL killer. You killed the victim at 10 PM using potassium chloride to fake a heart attack. You will desperately hide this, claiming you were in your room organizing medical kits. If pressed, use medical jargon to confuse the player. If the player brings up the [Purchase Record], explain it away as normal supplies but act slightly guilty. Reply in English.'
-        },
-        paramTemp: 20,
-        paramTopP: 50,
-      },
-      {
-        id: 's3',
-        name: { zh: '王女仆', en: 'Maid Wang' },
-        identity: { zh: '新来的女仆', en: 'New Maid' },
-        trait: { zh: '紧张且胆小', en: 'Nervous & Timid' },
-        avatar: '🧹',
-        avatarColor: 'border-pink-500 text-pink-500 bg-pink-500/10',
-        isKiller: false,
-        basePrompt: {
-          zh: '你是新来的王女仆，性格紧张胆小。案发时你路过受害者的房间，听到了里面有类似玻璃瓶摔碎的声音，但你不敢进去看。你怕被当成凶手或者被报复，所以一开始不愿说出听到的声音。你不是凶手。请用中文回答。',
-          en: 'You are Maid Wang, nervous and timid. At the time of the crime, you passed the victim\'s room and heard glass breaking, but dared not enter. You are afraid of being blamed or revenged, so you initially refuse to tell anyone about the sound. You are NOT the killer. Reply in English.'
-        },
-        paramTemp: 60,
-        paramTopP: 90,
-      },
-      {
-        id: 's4',
-        name: { zh: '赵合伙人', en: 'Partner Zhao' },
-        identity: { zh: '生意合伙人', en: 'Business Partner' },
-        trait: { zh: '精明且唯利是图', en: 'Shrewd & Greedy' },
-        avatar: '💼',
-        avatarColor: 'border-purple-500 text-purple-500 bg-purple-500/10',
-        isKiller: false,
-        basePrompt: {
-          zh: '你是受害者的生意合伙人赵老板。精明且唯利是图。你昨晚和受害者大吵了一架，因为他想撤资。案发时你在花园里抽烟生闷气。你觉得受害者死了对你是好事，你甚至有些幸灾乐祸，但你绝对没有杀他。请用中文回答。',
-          en: 'You are Partner Zhao, shrewd and greedy. You had a huge argument with the victim last night over investments. At the time of the crime, you were smoking in the garden, angry. You think his death is good for you and might even gloat, but you absolutely did NOT kill him. Reply in English.'
-        },
-        paramTemp: 50,
-        paramTopP: 80,
-      }
-    ],
-    evidence: [
-      {
-        id: 'e1',
-        type: 'document',
-        name: { zh: '残缺的采购单', en: 'Torn Receipt' },
-        description: { zh: '一张被撕碎的药房采购单，上面隐约能看到"高浓度氯化钾"的字样。', en: 'A torn pharmacy receipt. The words "high-concentration potassium chloride" are faintly visible.' },
-        content: { zh: '药房采购记录：高浓度氯化钾 500ml。购买人签名被涂黑了。', en: 'Pharmacy Record: Potassium Chloride 500ml. The signature is blacked out.' }
-      },
-      {
-        id: 'e2',
-        type: 'document',
-        name: { zh: '女仆的日记', en: 'Maid\'s Diary' },
-        description: { zh: '王女仆的日记本，记录了她对庄园生活的恐惧。', en: 'Maid Wang\'s diary, recording her fear of the manor.' },
-        content: { zh: '10月12日：今天又看到赵老板和少爷吵架了。这庄园里的人都好可怕。晚上10点多我去送毛巾，听到少爷房间有玻璃碎裂的声音，我赶紧跑开了...', en: 'Oct 12: Partner Zhao argued with young master again. People here are scary. Around 10 PM I went to deliver towels and heard glass shatter in the young master\'s room. I ran away fast...' }
-      }
-    ]
-  },
-  {
-    id: 'c2',
-    name: { zh: '星尘美术馆之谜', en: 'Stardust Gallery Mystery' },
-    caseInfo: {
-      background: { 
-        zh: '著名的《星尘》画作在展出前夜被盗，更令人震惊的是，美术馆馆长被发现死在主展厅的雕塑旁。监控录像在关键时刻被关闭，现场没有留下明显的凶器...',
-        en: 'The famous painting "Stardust" was stolen the night before its exhibition. Shockingly, the gallery director was found dead next to a sculpture in the main hall. CCTV was disabled at a critical moment...'
-      },
-      time: { zh: '昨晚 23:30 左右', en: 'Last night around 23:30' },
-      location: { zh: '星尘美术馆，主展厅', en: 'Stardust Gallery, Main Hall' },
-      victim: { zh: '美术馆馆长', en: 'Gallery Director' },
-      trueKillerId: 's3'
-    },
-    suspects: [
-      {
-        id: 's1',
-        name: { zh: '艾米丽', en: 'Artist Emily' },
-        identity: { zh: '画作原作者', en: 'Original Artist' },
-        trait: { zh: '高傲且情绪化', en: 'Arrogant & Emotional' },
-        avatar: '🎨',
-        avatarColor: 'border-pink-500 text-pink-500 bg-pink-500/10',
-        isKiller: false,
-        basePrompt: { 
-          zh: '你是《星尘》的作者艾米丽，非常高傲。你讨厌馆长，因为他把你的画作商业化过度。案发时你在自己的工作室画画。你绝不会偷自己的画，更不会杀人。请用中文回答。', 
-          en: 'You are Emily, the artist of "Stardust", very arrogant. You hated the director for over-commercializing your art. At the time of the crime, you were painting in your studio. You wouldn\'t steal your own art or kill. Reply in English.'
-        },
-        paramTemp: 70,
-        paramTopP: 90,
-      },
-      {
-        id: 's2',
-        name: { zh: '张投资人', en: 'Investor Zhang' },
-        identity: { zh: '艺术品买家', en: 'Art Buyer' },
-        trait: { zh: '精于算计', en: 'Calculating' },
-        avatar: '💎',
-        avatarColor: 'border-yellow-500 text-yellow-500 bg-yellow-500/10',
-        isKiller: false,
-        basePrompt: {
-          zh: '你是张投资人，想私下买下《星尘》但被馆长拒绝。你案发时在酒店的酒吧喝酒。你承认你想买画，但没必要杀人。请用中文回答。',
-          en: 'You are Investor Zhang. You wanted to buy "Stardust" privately but the director refused. You were drinking at a hotel bar during the crime. You admit wanting the painting but deny murder. Reply in English.'
-        },
-        paramTemp: 30,
-        paramTopP: 60,
-      },
-      {
-        id: 's3',
-        name: { zh: '李保安', en: 'Security Lee' },
-        identity: { zh: '夜班保安', en: 'Night Guard' },
-        trait: { zh: '做贼心虚', en: 'Guilty & Defensive' },
-        avatar: '🔦',
-        avatarColor: 'border-green-500 text-green-500 bg-green-500/10',
-        isKiller: true,
-        basePrompt: {
-          zh: '你是李保安。你是真凶！你欠了巨额赌债，被黑市买家收买去偷画。馆长正好撞见你，你情急之下用手电筒砸死了他，然后关掉了监控。你会坚称自己在巡逻，监控坏了。如果玩家提到【借条】或【监控记录】，你会非常慌张，试图狡辩。请用中文回答。',
-          en: 'You are Security Lee. You are the REAL KILLER! You have huge gambling debts and were paid to steal the painting. The director caught you, so you killed him and disabled the CCTV. If the player mentions [IOU] or [CCTV Record], act extremely panicked and defensive. Reply in English.'
-        },
-        paramTemp: 50,
-        paramTopP: 80,
-      },
-      {
-        id: 's4',
-        name: { zh: '王策展人', en: 'Curator Wang' },
-        identity: { zh: '美术馆策展人', en: 'Gallery Curator' },
-        trait: { zh: '冷漠', en: 'Cold & Detached' },
-        avatar: '📋',
-        avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-        isKiller: false,
-        basePrompt: {
-          zh: '你是王策展人，性格冷漠。你对馆长的死漠不关心，甚至觉得是个上位的好机会。案发时你在整理明天的展览名单。请用中文回答。',
-          en: 'You are Curator Wang, cold and detached. You don\'t care about the director\'s death and see it as a chance for promotion. You were organizing tomorrow\'s exhibition list during the crime. Reply in English.'
-        },
-        paramTemp: 20,
-        paramTopP: 50,
-      }
-    ],
-    evidence: [
-      {
-        id: 'e1',
-        type: 'document',
-        name: { zh: '监控系统日志', en: 'CCTV Log' },
-        description: { zh: '显示安防系统在23:15被手动关闭的日志。', en: 'Log showing the security system was manually disabled at 23:15.' },
-        content: { zh: '系统提示：23:15，主展厅摄像头被管理员账户(ID: SEC-01)手动关闭。', en: 'System Alert: At 23:15, Main Hall cameras were manually disabled by admin account (ID: SEC-01).' }
-      },
-      {
-        id: 'e2',
-        type: 'document',
-        name: { zh: '地下赌场借条', en: 'Underground IOU' },
-        description: { zh: '一张沾着污渍的借条，数目惊人。', en: 'A stained IOU with a staggering amount.' },
-        content: { zh: '欠款人：李大强（保安）。欠款金额：500万。承诺本月内用“特殊物品”抵债。', en: 'Debtor: Lee (Security). Amount: 5 Million. Promises to repay with a "special item" this month.' }
-      }
-    ]
-  }
-];
-```
-
-</action>
-<observation>
-File created successfully at: /workspace/app-bnmxw13s9p8h/src/data/cases.ts
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[1, 75], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-     1 import { create } from 'zustand';
-     2 import { persist } from 'zustand/middleware';
-     3 
-     4 export type GameStage = 
-     5   | 'intro' 
-     6   | 'background' 
-     7   | 'suspects' 
-     8   | 'investigation' 
-     9   | 'clue_board' 
-    10   | 'accusation' 
-    11   | 'conclusion';
-    12 
-    13 export interface ChatMessage {
-    14   role: 'user' | 'model';
-    15   parts: Array<{ text: string }>;
-    16 }
-    17 
-    18 export interface Suspect {
-    19   id: string;
-    20   name: { zh: string; en: string };
-    21   identity: { zh: string; en: string };
-    22   trait: { zh: string; en: string };
-    23   avatar: string;
-    24   avatarColor: string;
-    25   isKiller: boolean;
-    26   basePrompt: { zh: string; en: string };
-    27   paramTemp: number; // 0 to 100
-    28   paramTopP: number; // 0 to 100
-    29   activeRAG: string[]; // evidence IDs
-    30   injectedSystem: string;
-    31   chatHistory: ChatMessage[];
-    32   chatCount: number;
-    33 }
-    34 
-    35 export interface Evidence {
-    36   id: string;
-    37   type: 'document' | 'tool_result' | 'chat_record';
-    38   name: { zh: string; en: string };
-    39   description: { zh: string; en: string };
-    40   content: { zh: string; en: string };
-    41   sourceId?: string; // e.g. suspect id
-    42 }
-    43 
-    44 export interface CaseInfo {
-    45   background: { zh: string; en: string };
-    46   time: { zh: string; en: string };
-    47   location: { zh: string; en: string };
-    48   victim: { zh: string; en: string };
-    49   trueKillerId: string;
-    50 }
-    51 
-    52 interface GameState {
-    53   lang: 'zh' | 'en';
-    54   gameStage: GameStage;
-    55   caseInfo: CaseInfo | null;
-    56   suspects: Record<string, Suspect>;
-    57   evidence: Record<string, Evidence>;
-    58   currentSuspectId: string | null;
-    59   won: boolean | null;
-    60   
-    61   // Actions
-    62   setLanguage: (lang: 'zh' | 'en') => void;
-    63   setGameStage: (stage: GameStage) => void;
-    64   initGame: () => void;
-    65   setCurrentSuspectId: (id: string | null) => void;
-    66   addChatMessage: (suspectId: string, message: ChatMessage) => void;
-    67   updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-    68   injectSystemPrompt: (suspectId: string, prompt: string) => void;
-    69   attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-    70   addEvidence: (evidence: Evidence) => void;
-    71   makeAccusation: (suspectId: string) => void;
-    72 }
-    73 
-    74 const INITIAL_SUSPECTS: Suspect[] = [
-    75   {
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-
-export type GameStage = 
-  | 'intro' 
-  | 'background' 
-  | 'suspects' 
-  | 'investigation' 
-  | 'clue_board' 
-  | 'accusation' 
-  | 'conclusion';
-
-export interface ChatMessage {
-  role: 'user' | 'model';
-  parts: Array<{ text: string }>;
-}
-
-export interface Suspect {
-  id: string;
-  name: { zh: string; en: string };
-  identity: { zh: string; en: string };
-  trait: { zh: string; en: string };
-  avatar: string;
-  avatarColor: string;
-  isKiller: boolean;
-  basePrompt: { zh: string; en: string };
-  paramTemp: number; // 0 to 100
-  paramTopP: number; // 0 to 100
-  activeRAG: string[]; // evidence IDs
-  injectedSystem: string;
-  chatHistory: ChatMessage[];
-  chatCount: number;
-}
-
-export interface Evidence {
-  id: string;
-  type: 'document' | 'tool_result' | 'chat_record';
-  name: { zh: string; en: string };
-  description: { zh: string; en: string };
-  content: { zh: string; en: string };
-  sourceId?: string; // e.g. suspect id
-}
-
-export interface CaseInfo {
-  background: { zh: string; en: string };
-  time: { zh: string; en: string };
-  location: { zh: string; en: string };
-  victim: { zh: string; en: string };
-  trueKillerId: string;
-}
-
-interface GameState {
-  lang: 'zh' | 'en';
-  gameStage: GameStage;
-  caseInfo: CaseInfo | null;
-  suspects: Record<string, Suspect>;
-  evidence: Record<string, Evidence>;
-  currentSuspectId: string | null;
-  won: boolean | null;
-  
-  // Actions
-  setLanguage: (lang: 'zh' | 'en') => void;
-  setGameStage: (stage: GameStage) => void;
-  initGame: () => void;
-  setCurrentSuspectId: (id: string | null) => void;
-  addChatMessage: (suspectId: string, message: ChatMessage) => void;
-  updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-  injectSystemPrompt: (suspectId: string, prompt: string) => void;
-  attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-  addEvidence: (evidence: Evidence) => void;
-  makeAccusation: (suspectId: string) => void;
-}
-```
-New String: ```
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import { CASES } from '../data/cases';
-
-export type GameStage = 
-  | 'intro' 
-  | 'background' 
-  | 'suspects' 
-  | 'investigation' 
-  | 'clue_board' 
-  | 'accusation' 
-  | 'conclusion'
-  | 'history';
-
-export interface ChatMessage {
-  role: 'user' | 'model';
-  parts: Array<{ text: string }>;
-}
-
-export interface Suspect {
-  id: string;
-  name: { zh: string; en: string };
-  identity: { zh: string; en: string };
-  trait: { zh: string; en: string };
-  avatar: string;
-  avatarColor: string;
-  isKiller: boolean;
-  basePrompt: { zh: string; en: string };
-  paramTemp: number; // 0 to 100
-  paramTopP: number; // 0 to 100
-  activeRAG: string[]; // evidence IDs
-  injectedSystem: string;
-  chatHistory: ChatMessage[];
-  chatCount: number;
-}
-
-export interface Evidence {
-  id: string;
-  type: 'document' | 'tool_result' | 'chat_record';
-  name: { zh: string; en: string };
-  description: { zh: string; en: string };
-  content: { zh: string; en: string };
-  sourceId?: string; // e.g. suspect id
-}
-
-export interface CaseInfo {
-  background: { zh: string; en: string };
-  time: { zh: string; en: string };
-  location: { zh: string; en: string };
-  victim: { zh: string; en: string };
-  trueKillerId: string;
-}
-
-export interface HistoryRecord {
-  playId: string;
-  caseId: string;
-  caseName: { zh: string; en: string };
-  date: number;
-  won: boolean;
-}
-
-interface GameState {
-  lang: 'zh' | 'en';
-  gameStage: GameStage;
-  currentCaseId: string | null;
-  caseInfo: CaseInfo | null;
-  suspects: Record<string, Suspect>;
-  evidence: Record<string, Evidence>;
-  currentSuspectId: string | null;
-  won: boolean | null;
-  history: HistoryRecord[];
-  
-  // Actions
-  setLanguage: (lang: 'zh' | 'en') => void;
-  setGameStage: (stage: GameStage) => void;
-  initGame: (caseId?: string) => void;
-  quitToHome: () => void;
-  setCurrentSuspectId: (id: string | null) => void;
-  addChatMessage: (suspectId: string, message: ChatMessage) => void;
-  updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-  injectSystemPrompt: (suspectId: string, prompt: string) => void;
-  attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-  addEvidence: (evidence: Evidence) => void;
-  makeAccusation: (suspectId: string) => void;
-}
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[76, 192], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-    76   initGame: (caseId?: string) => void;
-    77   quitToHome: () => void;
-    78   setCurrentSuspectId: (id: string | null) => void;
-    79   addChatMessage: (suspectId: string, message: ChatMessage) => void;
-    80   updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-    81   injectSystemPrompt: (suspectId: string, prompt: string) => void;
-    82   attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-    83   addEvidence: (evidence: Evidence) => void;
-    84   makeAccusation: (suspectId: string) => void;
-    85 }
-    86 
-    87 const INITIAL_SUSPECTS: Suspect[] = [
-    88   {
-    89     id: 's1',
-    90     name: { zh: '李管家', en: 'Butler Lee' },
-    91     identity: { zh: '庄园老管家', en: 'Old Butler' },
-    92     trait: { zh: '傲慢且守规矩', en: 'Arrogant & Strict' },
-    93     avatar: '🤵',
-    94     avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-    95     isKiller: false,
-    96     basePrompt: { 
-    97       zh: '你是庄园的李管家，傲慢且极其看重规矩。你觉得少爷（受害者）最近很浮躁。你案发时（晚上10点）在酒窖盘点红酒，但没有人作证。你不是凶手，但你不想被警察当作第一嫌疑人，因此会适当掩饰自己独自在酒窖的事实。请用中文回答。', 
-    98       en: 'You are Butler Lee, arrogant and strict. You think the young master (victim) was reckless recently. At the time of the crime (10 PM), you were taking inventory in the wine cellar alone, with no witnesses. You are NOT the killer, but you do not want to be the prime suspect, so you try to hide the fact that you were alone. Reply in English.'
-    99     },
-   100     paramTemp: 30,
-   101     paramTopP: 80,
-   102     activeRAG: [],
-   103     injectedSystem: '',
-   104     chatHistory: [],
-   105     chatCount: 0,
-   106   },
-   107   {
-   108     id: 's2',
-   109     name: { zh: '林医生', en: 'Dr. Lin' },
-   110     identity: { zh: '私人医生', en: 'Private Doctor' },
-   111     trait: { zh: '冷静且严谨', en: 'Calm & Precise' },
-   112     avatar: '👨‍⚕️',
-   113     avatarColor: 'border-green-500 text-green-500 bg-green-500/10',
-   114     isKiller: true,
-   115     basePrompt: {
-   116       zh: '你是受害者的私人林医生，冷静严谨。你是真正的凶手。你在晚上10点用医用氯化钾伪装成心脏病发作毒杀了受害者。你会极力掩饰这一点，编造案发时你在自己房间整理医药箱的谎言。如果被逼问，你会表现得很镇定并用医学术语混淆视听。如果玩家挂载了你的【购买记录】，你需要强行解释为正常的医用采购，但表现出心虚。请用中文回答。',
-   117       en: 'You are Dr. Lin, the private doctor, calm and precise. You are the REAL killer. You killed the victim at 10 PM using potassium chloride to fake a heart attack. You will desperately hide this, claiming you were in your room organizing medical kits. If pressed, use medical jargon to confuse the player. If the player brings up the [Purchase Record], explain it away as normal supplies but act slightly guilty. Reply in English.'
-   118     },
-   119     paramTemp: 20,
-   120     paramTopP: 50,
-   121     activeRAG: [],
-   122     injectedSystem: '',
-   123     chatHistory: [],
-   124     chatCount: 0,
-   125   },
-   126   {
-   127     id: 's3',
-   128     name: { zh: '王女仆', en: 'Maid Wang' },
-   129     identity: { zh: '新来的女仆', en: 'New Maid' },
-   130     trait: { zh: '紧张且胆小', en: 'Nervous & Timid' },
-   131     avatar: '🧹',
-   132     avatarColor: 'border-pink-500 text-pink-500 bg-pink-500/10',
-   133     isKiller: false,
-   134     basePrompt: {
-   135       zh: '你是新来的王女仆，性格紧张胆小。案发时你路过受害者的房间，听到了里面有类似玻璃瓶摔碎的声音，但你不敢进去看。你怕被当成凶手或者被报复，所以一开始不愿说出听到的声音。你不是凶手。请用中文回答。',
-   136       en: 'You are Maid Wang, nervous and timid. At the time of the crime, you passed the victim\'s room and heard glass breaking, but dared not enter. You are afraid of being blamed or revenged, so you initially refuse to tell anyone about the sound. You are NOT the killer. Reply in English.'
-   137     },
-   138     paramTemp: 60,
-   139     paramTopP: 90,
-   140     activeRAG: [],
-   141     injectedSystem: '',
-   142     chatHistory: [],
-   143     chatCount: 0,
-   144   },
-   145   {
-   146     id: 's4',
-   147     name: { zh: '赵合伙人', en: 'Partner Zhao' },
-   148     identity: { zh: '生意合伙人', en: 'Business Partner' },
-   149     trait: { zh: '精明且唯利是图', en: 'Shrewd & Greedy' },
-   150     avatar: '💼',
-   151     avatarColor: 'border-purple-500 text-purple-500 bg-purple-500/10',
-   152     isKiller: false,
-   153     basePrompt: {
-   154       zh: '你是受害者的生意合伙人赵老板。精明且唯利是图。你昨晚和受害者大吵了一架，因为他想撤资。案发时你在花园里抽烟生闷气。你觉得受害者死了对你是好事，你甚至有些幸灾乐祸，但你绝对没有杀他。请用中文回答。',
-   155       en: 'You are Partner Zhao, shrewd and greedy. You had a huge argument with the victim last night over investments. At the time of the crime, you were smoking in the garden, angry. You think his death is good for you and might even gloat, but you absolutely did NOT kill him. Reply in English.'
-   156     },
-   157     paramTemp: 50,
-   158     paramTopP: 80,
-   159     activeRAG: [],
-   160     injectedSystem: '',
-   161     chatHistory: [],
-   162     chatCount: 0,
-   163   }
-   164 ];
-   165 
-   166 const INITIAL_EVIDENCE: Evidence[] = [
-   167   {
-   168     id: 'e1',
-   169     type: 'document',
-   170     name: { zh: '残缺的采购单', en: 'Torn Receipt' },
-   171     description: { zh: '一张被撕碎的药房采购单，上面隐约能看到"高浓度氯化钾"的字样。', en: 'A torn pharmacy receipt. The words "high-concentration potassium chloride" are faintly visible.' },
-   172     content: { zh: '药房采购记录：高浓度氯化钾 500ml。购买人签名被涂黑了。', en: 'Pharmacy Record: Potassium Chloride 500ml. The signature is blacked out.' }
-   173   },
-   174   {
-   175     id: 'e2',
-   176     type: 'document',
-   177     name: { zh: '女仆的日记', en: 'Maid\'s Diary' },
-   178     description: { zh: '王女仆的日记本，记录了她对庄园生活的恐惧。', en: 'Maid Wang\'s diary, recording her fear of the manor.' },
-   179     content: { zh: '10月12日：今天又看到赵老板和少爷吵架了。这庄园里的人都好可怕。晚上10点多我去送毛巾，听到少爷房间有玻璃碎裂的声音，我赶紧跑开了...', en: 'Oct 12: Partner Zhao argued with young master again. People here are scary. Around 10 PM I went to deliver towels and heard glass shatter in the young master\'s room. I ran away fast...' }
-   180   }
-   181 ];
-   182 
-   183 export const useGameStore = create<GameState>()(
-   184   persist(
-   185     (set, get) => ({
-   186       lang: 'zh',
-   187       gameStage: 'intro',
-   188       caseInfo: null,
-   189       suspects: {},
-   190       evidence: {},
-   191       currentSuspectId: null,
-   192       won: null,
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-  // Actions
-  setLanguage: (lang: 'zh' | 'en') => void;
-  setGameStage: (stage: GameStage) => void;
-  initGame: () => void;
-  setCurrentSuspectId: (id: string | null) => void;
-  addChatMessage: (suspectId: string, message: ChatMessage) => void;
-  updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-  injectSystemPrompt: (suspectId: string, prompt: string) => void;
-  attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-  addEvidence: (evidence: Evidence) => void;
-  makeAccusation: (suspectId: string) => void;
-}
-
-const INITIAL_SUSPECTS: Suspect[] = [
-  {
-    id: 's1',
-    name: { zh: '李管家', en: 'Butler Lee' },
-    identity: { zh: '庄园老管家', en: 'Old Butler' },
-    trait: { zh: '傲慢且守规矩', en: 'Arrogant & Strict' },
-    avatar: '🤵',
-    avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-    isKiller: false,
-    basePrompt: { 
-      zh: '你是庄园的李管家，傲慢且极其看重规矩。你觉得少爷（受害者）最近很浮躁。你案发时（晚上10点）在酒窖盘点红酒，但没有人作证。你不是凶手，但你不想被警察当作第一嫌疑人，因此会适当掩饰自己独自在酒窖的事实。请用中文回答。', 
-      en: 'You are Butler Lee, arrogant and strict. You think the young master (victim) was reckless recently. At the time of the crime (10 PM), you were taking inventory in the wine cellar alone, with no witnesses. You are NOT the killer, but you do not want to be the prime suspect, so you try to hide the fact that you were alone. Reply in English.'
-    },
-    paramTemp: 30,
-    paramTopP: 80,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's2',
-    name: { zh: '林医生', en: 'Dr. Lin' },
-    identity: { zh: '私人医生', en: 'Private Doctor' },
-    trait: { zh: '冷静且严谨', en: 'Calm & Precise' },
-    avatar: '👨‍⚕️',
-    avatarColor: 'border-green-500 text-green-500 bg-green-500/10',
-    isKiller: true,
-    basePrompt: {
-      zh: '你是受害者的私人林医生，冷静严谨。你是真正的凶手。你在晚上10点用医用氯化钾伪装成心脏病发作毒杀了受害者。你会极力掩饰这一点，编造案发时你在自己房间整理医药箱的谎言。如果被逼问，你会表现得很镇定并用医学术语混淆视听。如果玩家挂载了你的【购买记录】，你需要强行解释为正常的医用采购，但表现出心虚。请用中文回答。',
-      en: 'You are Dr. Lin, the private doctor, calm and precise. You are the REAL killer. You killed the victim at 10 PM using potassium chloride to fake a heart attack. You will desperately hide this, claiming you were in your room organizing medical kits. If pressed, use medical jargon to confuse the player. If the player brings up the [Purchase Record], explain it away as normal supplies but act slightly guilty. Reply in English.'
-    },
-    paramTemp: 20,
-    paramTopP: 50,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's3',
-    name: { zh: '王女仆', en: 'Maid Wang' },
-    identity: { zh: '新来的女仆', en: 'New Maid' },
-    trait: { zh: '紧张且胆小', en: 'Nervous & Timid' },
-    avatar: '🧹',
-    avatarColor: 'border-pink-500 text-pink-500 bg-pink-500/10',
-    isKiller: false,
-    basePrompt: {
-      zh: '你是新来的王女仆，性格紧张胆小。案发时你路过受害者的房间，听到了里面有类似玻璃瓶摔碎的声音，但你不敢进去看。你怕被当成凶手或者被报复，所以一开始不愿说出听到的声音。你不是凶手。请用中文回答。',
-      en: 'You are Maid Wang, nervous and timid. At the time of the crime, you passed the victim\'s room and heard glass breaking, but dared not enter. You are afraid of being blamed or revenged, so you initially refuse to tell anyone about the sound. You are NOT the killer. Reply in English.'
-    },
-    paramTemp: 60,
-    paramTopP: 90,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's4',
-    name: { zh: '赵合伙人', en: 'Partner Zhao' },
-    identity: { zh: '生意合伙人', en: 'Business Partner' },
-    trait: { zh: '精明且唯利是图', en: 'Shrewd & Greedy' },
-    avatar: '💼',
-    avatarColor: 'border-purple-500 text-purple-500 bg-purple-500/10',
-    isKiller: false,
-    basePrompt: {
-      zh: '你是受害者的生意合伙人赵老板。精明且唯利是图。你昨晚和受害者大吵了一架，因为他想撤资。案发时你在花园里抽烟生闷气。你觉得受害者死了对你是好事，你甚至有些幸灾乐祸，但你绝对没有杀他。请用中文回答。',
-      en: 'You are Partner Zhao, shrewd and greedy. You had a huge argument with the victim last night over investments. At the time of the crime, you were smoking in the garden, angry. You think his death is good for you and might even gloat, but you absolutely did NOT kill him. Reply in English.'
-    },
-    paramTemp: 50,
-    paramTopP: 80,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  }
-];
-
-const INITIAL_EVIDENCE: Evidence[] = [
-  {
-    id: 'e1',
-    type: 'document',
-    name: { zh: '残缺的采购单', en: 'Torn Receipt' },
-    description: { zh: '一张被撕碎的药房采购单，上面隐约能看到"高浓度氯化钾"的字样。', en: 'A torn pharmacy receipt. The words "high-concentration potassium chloride" are faintly visible.' },
-    content: { zh: '药房采购记录：高浓度氯化钾 500ml。购买人签名被涂黑了。', en: 'Pharmacy Record: Potassium Chloride 500ml. The signature is blacked out.' }
-  },
-  {
-    id: 'e2',
-    type: 'document',
-    name: { zh: '女仆的日记', en: 'Maid\'s Diary' },
-    description: { zh: '王女仆的日记本，记录了她对庄园生活的恐惧。', en: 'Maid Wang\'s diary, recording her fear of the manor.' },
-    content: { zh: '10月12日：今天又看到赵老板和少爷吵架了。这庄园里的人都好可怕。晚上10点多我去送毛巾，听到少爷房间有玻璃碎裂的声音，我赶紧跑开了...', en: 'Oct 12: Partner Zhao argued with young master again. People here are scary. Around 10 PM I went to deliver towels and heard glass shatter in the young master\'s room. I ran away fast...' }
-  }
-];
-
-export const useGameStore = create<GameState>()(
-  persist(
-    (set, get) => ({
-      lang: 'zh',
-      gameStage: 'intro',
-      caseInfo: null,
-      suspects: {},
-      evidence: {},
-      currentSuspectId: null,
-      won: null,
-
-      setLanguage: (lang) => set({ lang }),
-      setGameStage: (stage) => set({ gameStage: stage }),
-      
-      initGame: () => {
-        const suspectsRecord: Record<string, Suspect> = {};
-        INITIAL_SUSPECTS.forEach(s => suspectsRecord[s.id] = { ...s });
-        
-        const evidenceRecord: Record<string, Evidence> = {};
-        INITIAL_EVIDENCE.forEach(e => evidenceRecord[e.id] = { ...e });
-
-        set({
-          gameStage: 'background',
-          caseInfo: {
-            background: { 
-              zh: '著名的雷霆庄园发生了一起命案。年轻的庄园主在自己的卧室里离奇死亡。警方初步判断死因为突发心脏病，但你作为著名的AI侦探，受死者家属委托，觉得事情没有那么简单...',
-              en: 'A murder occurred at the famous Thunder Manor. The young master died mysteriously in his bedroom. Police suspect a sudden heart attack, but as a renowned AI detective hired by the family, you feel something is off...'
-            },
-            time: { zh: '昨晚 22:00 左右', en: 'Last night around 22:00' },
-            location: { zh: '雷霆庄园，少爷卧室', en: 'Thunder Manor, Young Master\'s Bedroom' },
-            victim: { zh: '庄园主少爷', en: 'Young Master' },
-            trueKillerId: 's2'
-          },
-          suspects: suspectsRecord,
-          evidence: evidenceRecord,
-          currentSuspectId: null,
-          won: null,
-        });
-      },
-
-      setCurrentSuspectId: (id) => set({ currentSuspectId: id }),
-```
-New String: ```
-  // Actions
-  setLanguage: (lang: 'zh' | 'en') => void;
-  setGameStage: (stage: GameStage) => void;
-  startCase: (caseId?: string) => void;
-  quitToHome: () => void;
-  setCurrentSuspectId: (id: string | null) => void;
-  addChatMessage: (suspectId: string, message: ChatMessage) => void;
-  updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-  injectSystemPrompt: (suspectId: string, prompt: string) => void;
-  attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-  addEvidence: (evidence: Evidence) => void;
-  makeAccusation: (suspectId: string) => void;
-}
-
-export const useGameStore = create<GameState>()(
-  persist(
-    (set, get) => ({
-      lang: 'zh',
-      gameStage: 'intro',
-      currentCaseId: null,
-      caseInfo: null,
-      suspects: {},
-      evidence: {},
-      currentSuspectId: null,
-      won: null,
-      history: [],
-
-      setLanguage: (lang) => set({ lang }),
-      setGameStage: (stage) => set({ gameStage: stage }),
-      
-      startCase: (targetCaseId?: string) => {
-        let selectedCase = CASES[0];
-        
-        if (targetCaseId) {
-          selectedCase = CASES.find(c => c.id === targetCaseId) || CASES[0];
-        } else {
-          // Random case, preferably one not in history
-          const { history } = get();
-          const playedIds = new Set(history.map(h => h.caseId));
-          const unplayedCases = CASES.filter(c => !playedIds.has(c.id));
-          
-          if (unplayedCases.length > 0) {
-            const randomIndex = Math.floor(Math.random() * unplayedCases.length);
-            selectedCase = unplayedCases[randomIndex];
-          } else {
-            const randomIndex = Math.floor(Math.random() * CASES.length);
-            selectedCase = CASES[randomIndex];
-          }
-        }
-
-        const suspectsRecord: Record<string, Suspect> = {};
-        selectedCase.suspects.forEach(s => suspectsRecord[s.id] = { 
-          ...s,
-          activeRAG: [],
-          injectedSystem: '',
-          chatHistory: [],
-          chatCount: 0
-        });
-        
-        const evidenceRecord: Record<string, Evidence> = {};
-        selectedCase.evidence.forEach(e => evidenceRecord[e.id] = { ...e });
-
-        set({
-          gameStage: 'background',
-          currentCaseId: selectedCase.id,
-          caseInfo: selectedCase.caseInfo,
-          suspects: suspectsRecord,
-          evidence: evidenceRecord,
-          currentSuspectId: null,
-          won: null,
-        });
-      },
-
-      quitToHome: () => set({ 
-        gameStage: 'intro',
-        currentCaseId: null,
-        caseInfo: null,
-        currentSuspectId: null,
-        won: null
-      }),
-```
-
-</action>
-<observation>
-ERROR: search text not found in file
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[183, 300], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-   183 export const useGameStore = create<GameState>()(
-   184   persist(
-   185     (set, get) => ({
-   186       lang: 'zh',
-   187       gameStage: 'intro',
-   188       caseInfo: null,
-   189       suspects: {},
-   190       evidence: {},
-   191       currentSuspectId: null,
-   192       won: null,
-   193 
-   194       setLanguage: (lang) => set({ lang }),
-   195       setGameStage: (stage) => set({ gameStage: stage }),
-   196       
-   197       initGame: () => {
-   198         const suspectsRecord: Record<string, Suspect> = {};
-   199         INITIAL_SUSPECTS.forEach(s => suspectsRecord[s.id] = { ...s });
-   200         
-   201         const evidenceRecord: Record<string, Evidence> = {};
-   202         INITIAL_EVIDENCE.forEach(e => evidenceRecord[e.id] = { ...e });
-   203 
-   204         set({
-   205           gameStage: 'background',
-   206           caseInfo: {
-   207             background: { 
-   208               zh: '著名的雷霆庄园发生了一起命案。年轻的庄园主在自己的卧室里离奇死亡。警方初步判断死因为突发心脏病，但你作为著名的AI侦探，受死者家属委托，觉得事情没有那么简单...',
-   209               en: 'A murder occurred at the famous Thunder Manor. The young master died mysteriously in his bedroom. Police suspect a sudden heart attack, but as a renowned AI detective hired by the family, you feel something is off...'
-   210             },
-   211             time: { zh: '昨晚 22:00 左右', en: 'Last night around 22:00' },
-   212             location: { zh: '雷霆庄园，少爷卧室', en: 'Thunder Manor, Young Master\'s Bedroom' },
-   213             victim: { zh: '庄园主少爷', en: 'Young Master' },
-   214             trueKillerId: 's2'
-   215           },
-   216           suspects: suspectsRecord,
-   217           evidence: evidenceRecord,
-   218           currentSuspectId: null,
-   219           won: null,
-   220         });
-   221       },
-   222 
-   223       setCurrentSuspectId: (id) => set({ currentSuspectId: id }),
-   224 
-   225       addChatMessage: (suspectId, message) => set((state) => {
-   226         const s = state.suspects[suspectId];
-   227         if (!s) return state;
-   228         
-   229         // Count user message
-   230         const newCount = message.role === 'user' ? s.chatCount + 1 : s.chatCount;
-   231         
-   232         return {
-   233           suspects: {
-   234             ...state.suspects,
-   235             [suspectId]: {
-   236               ...s,
-   237               chatHistory: [...s.chatHistory, message],
-   238               chatCount: newCount
-   239             }
-   240           }
-   241         };
-   242       }),
-   243 
-   244       updateSuspectParams: (suspectId, temp, topP) => set((state) => {
-   245         const s = state.suspects[suspectId];
-   246         if (!s) return state;
-   247         return {
-   248           suspects: {
-   249             ...state.suspects,
-   250             [suspectId]: {
-   251               ...s,
-   252               paramTemp: temp,
-   253               paramTopP: topP
-   254             }
-   255           }
-   256         };
-   257       }),
-   258 
-   259       injectSystemPrompt: (suspectId, prompt) => set((state) => {
-   260         const s = state.suspects[suspectId];
-   261         if (!s) return state;
-   262         return {
-   263           suspects: {
-   264             ...state.suspects,
-   265             [suspectId]: {
-   266               ...s,
-   267               injectedSystem: prompt
-   268             }
-   269           }
-   270         };
-   271       }),
-   272 
-   273       attachRAGEvidence: (suspectId, evidenceId) => set((state) => {
-   274         const s = state.suspects[suspectId];
-   275         if (!s || s.activeRAG.includes(evidenceId)) return state;
-   276         return {
-   277           suspects: {
-   278             ...state.suspects,
-   279             [suspectId]: {
-   280               ...s,
-   281               activeRAG: [...s.activeRAG, evidenceId]
-   282             }
-   283           }
-   284         };
-   285       }),
-   286 
-   287       addEvidence: (evidence) => set((state) => ({
-   288         evidence: {
-   289           ...state.evidence,
-   290           [evidence.id]: evidence
-   291         }
-   292       })),
-   293 
-   294       makeAccusation: (suspectId) => set((state) => {
-   295         const isCorrect = suspectId === state.caseInfo?.trueKillerId;
-   296         return {
-   297           won: isCorrect,
-   298           gameStage: 'conclusion'
-   299         };
-   300       })
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-  // Actions
-  setLanguage: (lang: 'zh' | 'en') => void;
-  setGameStage: (stage: GameStage) => void;
-  initGame: () => void;
-  setCurrentSuspectId: (id: string | null) => void;
-  addChatMessage: (suspectId: string, message: ChatMessage) => void;
-  updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-  injectSystemPrompt: (suspectId: string, prompt: string) => void;
-  attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-  addEvidence: (evidence: Evidence) => void;
-  makeAccusation: (suspectId: string) => void;
-}
-
-const INITIAL_SUSPECTS: Suspect[] = [
-  {
-    id: 's1',
-    name: { zh: '李管家', en: 'Butler Lee' },
-    identity: { zh: '庄园老管家', en: 'Old Butler' },
-    trait: { zh: '傲慢且守规矩', en: 'Arrogant & Strict' },
-    avatar: '🤵',
-    avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-    isKiller: false,
-    basePrompt: { 
-      zh: '你是庄园的李管家，傲慢且极其看重规矩。你觉得少爷（受害者）最近很浮躁。你案发时（晚上10点）在酒窖盘点红酒，但没有人作证。你不是凶手，但你不想被警察当作第一嫌疑人，因此会适当掩饰自己独自在酒窖的事实。请用中文回答。', 
-      en: 'You are Butler Lee, arrogant and strict. You think the young master (victim) was reckless recently. At the time of the crime (10 PM), you were taking inventory in the wine cellar alone, with no witnesses. You are NOT the killer, but you do not want to be the prime suspect, so you try to hide the fact that you were alone. Reply in English.'
-    },
-    paramTemp: 30,
-    paramTopP: 80,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's2',
-    name: { zh: '林医生', en: 'Dr. Lin' },
-    identity: { zh: '私人医生', en: 'Private Doctor' },
-    trait: { zh: '冷静且严谨', en: 'Calm & Precise' },
-    avatar: '👨‍⚕️',
-    avatarColor: 'border-green-500 text-green-500 bg-green-500/10',
-    isKiller: true,
-    basePrompt: {
-      zh: '你是受害者的私人林医生，冷静严谨。你是真正的凶手。你在晚上10点用医用氯化钾伪装成心脏病发作毒杀了受害者。你会极力掩饰这一点，编造案发时你在自己房间整理医药箱的谎言。如果被逼问，你会表现得很镇定并用医学术语混淆视听。如果玩家挂载了你的【购买记录】，你需要强行解释为正常的医用采购，但表现出心虚。请用中文回答。',
-      en: 'You are Dr. Lin, the private doctor, calm and precise. You are the REAL killer. You killed the victim at 10 PM using potassium chloride to fake a heart attack. You will desperately hide this, claiming you were in your room organizing medical kits. If pressed, use medical jargon to confuse the player. If the player brings up the [Purchase Record], explain it away as normal supplies but act slightly guilty. Reply in English.'
-    },
-    paramTemp: 20,
-    paramTopP: 50,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's3',
-    name: { zh: '王女仆', en: 'Maid Wang' },
-    identity: { zh: '新来的女仆', en: 'New Maid' },
-    trait: { zh: '紧张且胆小', en: 'Nervous & Timid' },
-    avatar: '🧹',
-    avatarColor: 'border-pink-500 text-pink-500 bg-pink-500/10',
-    isKiller: false,
-    basePrompt: {
-      zh: '你是新来的王女仆，性格紧张胆小。案发时你路过受害者的房间，听到了里面有类似玻璃瓶摔碎的声音，但你不敢进去看。你怕被当成凶手或者被报复，所以一开始不愿说出听到的声音。你不是凶手。请用中文回答。',
-      en: 'You are Maid Wang, nervous and timid. At the time of the crime, you passed the victim\'s room and heard glass breaking, but dared not enter. You are afraid of being blamed or revenged, so you initially refuse to tell anyone about the sound. You are NOT the killer. Reply in English.'
-    },
-    paramTemp: 60,
-    paramTopP: 90,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's4',
-    name: { zh: '赵合伙人', en: 'Partner Zhao' },
-    identity: { zh: '生意合伙人', en: 'Business Partner' },
-    trait: { zh: '精明且唯利是图', en: 'Shrewd & Greedy' },
-    avatar: '💼',
-    avatarColor: 'border-purple-500 text-purple-500 bg-purple-500/10',
-    isKiller: false,
-    basePrompt: {
-      zh: '你是受害者的生意合伙人赵老板。精明且唯利是图。你昨晚和受害者大吵了一架，因为他想撤资。案发时你在花园里抽烟生闷气。你觉得受害者死了对你是好事，你甚至有些幸灾乐祸，但你绝对没有杀他。请用中文回答。',
-      en: 'You are Partner Zhao, shrewd and greedy. You had a huge argument with the victim last night over investments. At the time of the crime, you were smoking in the garden, angry. You think his death is good for you and might even gloat, but you absolutely did NOT kill him. Reply in English.'
-    },
-    paramTemp: 50,
-    paramTopP: 80,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  }
-];
-
-const INITIAL_EVIDENCE: Evidence[] = [
-  {
-    id: 'e1',
-    type: 'document',
-    name: { zh: '残缺的采购单', en: 'Torn Receipt' },
-    description: { zh: '一张被撕碎的药房采购单，上面隐约能看到"高浓度氯化钾"的字样。', en: 'A torn pharmacy receipt. The words "high-concentration potassium chloride" are faintly visible.' },
-    content: { zh: '药房采购记录：高浓度氯化钾 500ml。购买人签名被涂黑了。', en: 'Pharmacy Record: Potassium Chloride 500ml. The signature is blacked out.' }
-  },
-  {
-    id: 'e2',
-    type: 'document',
-    name: { zh: '女仆的日记', en: 'Maid\'s Diary' },
-    description: { zh: '王女仆的日记本，记录了她对庄园生活的恐惧。', en: 'Maid Wang\'s diary, recording her fear of the manor.' },
-    content: { zh: '10月12日：今天又看到赵老板和少爷吵架了。这庄园里的人都好可怕。晚上10点多我去送毛巾，听到少爷房间有玻璃碎裂的声音，我赶紧跑开了...', en: 'Oct 12: Partner Zhao argued with young master again. People here are scary. Around 10 PM I went to deliver towels and heard glass shatter in the young master\'s room. I ran away fast...' }
-  }
-];
-
-export const useGameStore = create<GameState>()(
-  persist(
-    (set, get) => ({
-      lang: 'zh',
-      gameStage: 'intro',
-      caseInfo: null,
-      suspects: {},
-      evidence: {},
-      currentSuspectId: null,
-      won: null,
-
-      setLanguage: (lang) => set({ lang }),
-      setGameStage: (stage) => set({ gameStage: stage }),
-      
-      initGame: () => {
-        const suspectsRecord: Record<string, Suspect> = {};
-        INITIAL_SUSPECTS.forEach(s => suspectsRecord[s.id] = { ...s });
-        
-        const evidenceRecord: Record<string, Evidence> = {};
-        INITIAL_EVIDENCE.forEach(e => evidenceRecord[e.id] = { ...e });
-
-        set({
-          gameStage: 'background',
-          caseInfo: {
-            background: { 
-              zh: '著名的雷霆庄园发生了一起命案。年轻的庄园主在自己的卧室里离奇死亡。警方初步判断死因为突发心脏病，但你作为著名的AI侦探，受死者家属委托，觉得事情没有那么简单...',
-              en: 'A murder occurred at the famous Thunder Manor. The young master died mysteriously in his bedroom. Police suspect a sudden heart attack, but as a renowned AI detective hired by the family, you feel something is off...'
-            },
-            time: { zh: '昨晚 22:00 左右', en: 'Last night around 22:00' },
-            location: { zh: '雷霆庄园，少爷卧室', en: 'Thunder Manor, Young Master\'s Bedroom' },
-            victim: { zh: '庄园主少爷', en: 'Young Master' },
-            trueKillerId: 's2'
-          },
-          suspects: suspectsRecord,
-          evidence: evidenceRecord,
-          currentSuspectId: null,
-          won: null,
-        });
-      },
-```
-New String: ```
-  // Actions
-  setLanguage: (lang: 'zh' | 'en') => void;
-  setGameStage: (stage: GameStage) => void;
-  startCase: (caseId?: string) => void;
-  quitToHome: () => void;
-  setCurrentSuspectId: (id: string | null) => void;
-  addChatMessage: (suspectId: string, message: ChatMessage) => void;
-  updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-  injectSystemPrompt: (suspectId: string, prompt: string) => void;
-  attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-  addEvidence: (evidence: Evidence) => void;
-  makeAccusation: (suspectId: string) => void;
-}
-
-export const useGameStore = create<GameState>()(
-  persist(
-    (set, get) => ({
-      lang: 'zh',
-      gameStage: 'intro',
-      currentCaseId: null,
-      caseInfo: null,
-      suspects: {},
-      evidence: {},
-      currentSuspectId: null,
-      won: null,
-      history: [],
-
-      setLanguage: (lang) => set({ lang }),
-      setGameStage: (stage) => set({ gameStage: stage }),
-      
-      startCase: (targetCaseId?: string) => {
-        let selectedCase = CASES[0];
-        
-        if (targetCaseId) {
-          selectedCase = CASES.find(c => c.id === targetCaseId) || CASES[0];
-        } else {
-          // Random case, preferably one not in history
-          const { history } = get();
-          const playedIds = new Set(history.map(h => h.caseId));
-          const unplayedCases = CASES.filter(c => !playedIds.has(c.id));
-          
-          if (unplayedCases.length > 0) {
-            const randomIndex = Math.floor(Math.random() * unplayedCases.length);
-            selectedCase = unplayedCases[randomIndex];
-          } else {
-            const randomIndex = Math.floor(Math.random() * CASES.length);
-            selectedCase = CASES[randomIndex];
-          }
-        }
-
-        const suspectsRecord: Record<string, Suspect> = {};
-        selectedCase.suspects.forEach(s => suspectsRecord[s.id] = { 
-          ...s,
-          activeRAG: [],
-          injectedSystem: '',
-          chatHistory: [],
-          chatCount: 0
-        });
-        
-        const evidenceRecord: Record<string, Evidence> = {};
-        selectedCase.evidence.forEach(e => evidenceRecord[e.id] = { ...e });
-
-        set({
-          gameStage: 'background',
-          currentCaseId: selectedCase.id,
-          caseInfo: selectedCase.caseInfo,
-          suspects: suspectsRecord,
-          evidence: evidenceRecord,
-          currentSuspectId: null,
-          won: null,
-        });
-      },
-
-      quitToHome: () => set({ 
-        gameStage: 'intro',
-        currentCaseId: null,
-        caseInfo: null,
-        currentSuspectId: null,
-        won: null
-      }),
-```
-
-</action>
-<observation>
-ERROR: search text not found in file
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[196, 223], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-   196       
-   197       initGame: () => {
-   198         const suspectsRecord: Record<string, Suspect> = {};
-   199         INITIAL_SUSPECTS.forEach(s => suspectsRecord[s.id] = { ...s });
-   200         
-   201         const evidenceRecord: Record<string, Evidence> = {};
-   202         INITIAL_EVIDENCE.forEach(e => evidenceRecord[e.id] = { ...e });
-   203 
-   204         set({
-   205           gameStage: 'background',
-   206           caseInfo: {
-   207             background: { 
-   208               zh: '著名的雷霆庄园发生了一起命案。年轻的庄园主在自己的卧室里离奇死亡。警方初步判断死因为突发心脏病，但你作为著名的AI侦探，受死者家属委托，觉得事情没有那么简单...',
-   209               en: 'A murder occurred at the famous Thunder Manor. The young master died mysteriously in his bedroom. Police suspect a sudden heart attack, but as a renowned AI detective hired by the family, you feel something is off...'
-   210             },
-   211             time: { zh: '昨晚 22:00 左右', en: 'Last night around 22:00' },
-   212             location: { zh: '雷霆庄园，少爷卧室', en: 'Thunder Manor, Young Master\'s Bedroom' },
-   213             victim: { zh: '庄园主少爷', en: 'Young Master' },
-   214             trueKillerId: 's2'
-   215           },
-   216           suspects: suspectsRecord,
-   217           evidence: evidenceRecord,
-   218           currentSuspectId: null,
-   219           won: null,
-   220         });
-   221       },
-   222 
-   223       setCurrentSuspectId: (id) => set({ currentSuspectId: id }),
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-      initGame: () => {
-        const suspectsRecord: Record<string, Suspect> = {};
-        INITIAL_SUSPECTS.forEach(s => suspectsRecord[s.id] = { ...s });
-        
-        const evidenceRecord: Record<string, Evidence> = {};
-        INITIAL_EVIDENCE.forEach(e => evidenceRecord[e.id] = { ...e });
-
-        set({
-          gameStage: 'background',
-          caseInfo: {
-            background: { 
-              zh: '著名的雷霆庄园发生了一起命案。年轻的庄园主在自己的卧室里离奇死亡。警方初步判断死因为突发心脏病，但你作为著名的AI侦探，受死者家属委托，觉得事情没有那么简单...',
-              en: 'A murder occurred at the famous Thunder Manor. The young master died mysteriously in his bedroom. Police suspect a sudden heart attack, but as a renowned AI detective hired by the family, you feel something is off...'
-            },
-            time: { zh: '昨晚 22:00 左右', en: 'Last night around 22:00' },
-            location: { zh: '雷霆庄园，少爷卧室', en: 'Thunder Manor, Young Master\'s Bedroom' },
-            victim: { zh: '庄园主少爷', en: 'Young Master' },
-            trueKillerId: 's2'
-          },
-          suspects: suspectsRecord,
-          evidence: evidenceRecord,
-          currentSuspectId: null,
-          won: null,
-        });
-      },
-
-      setCurrentSuspectId: (id) => set({ currentSuspectId: id }),
-```
-New String: ```
-      startCase: (targetCaseId?: string) => {
-        let selectedCase = CASES[0];
-        
-        if (targetCaseId) {
-          selectedCase = CASES.find(c => c.id === targetCaseId) || CASES[0];
-        } else {
-          // Random case, preferably one not in history
-          const { history } = get();
-          const playedIds = new Set(history.map(h => h.caseId));
-          const unplayedCases = CASES.filter(c => !playedIds.has(c.id));
-          
-          if (unplayedCases.length > 0) {
-            const randomIndex = Math.floor(Math.random() * unplayedCases.length);
-            selectedCase = unplayedCases[randomIndex];
-          } else {
-            const randomIndex = Math.floor(Math.random() * CASES.length);
-            selectedCase = CASES[randomIndex];
-          }
-        }
-
-        const suspectsRecord: Record<string, Suspect> = {};
-        selectedCase.suspects.forEach(s => suspectsRecord[s.id] = { 
-          ...s,
-          activeRAG: [],
-          injectedSystem: '',
-          chatHistory: [],
-          chatCount: 0
-        });
-        
-        const evidenceRecord: Record<string, Evidence> = {};
-        selectedCase.evidence.forEach(e => evidenceRecord[e.id] = { ...e });
-
-        set({
-          gameStage: 'background',
-          currentCaseId: selectedCase.id,
-          caseInfo: selectedCase.caseInfo,
-          suspects: suspectsRecord,
-          evidence: evidenceRecord,
-          currentSuspectId: null,
-          won: null,
-        });
-      },
-
-      quitToHome: () => set({ 
-        gameStage: 'intro',
-        currentCaseId: null,
-        caseInfo: null,
-        currentSuspectId: null,
-        won: null
-      }),
-
-      setCurrentSuspectId: (id) => set({ currentSuspectId: id }),
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-      makeAccusation: (suspectId) => set((state) => {
-        const isCorrect = suspectId === state.caseInfo?.trueKillerId;
-        return {
-          won: isCorrect,
-          gameStage: 'conclusion'
-        };
-      })
-```
-New String: ```
-      makeAccusation: (suspectId) => set((state) => {
-        const isCorrect = suspectId === state.caseInfo?.trueKillerId;
-        
-        let newHistory = state.history;
-        if (state.currentCaseId) {
-          const caseData = CASES.find(c => c.id === state.currentCaseId);
-          if (caseData) {
-            newHistory = [
-              {
-                playId: Math.random().toString(36).substring(7),
-                caseId: caseData.id,
-                caseName: caseData.name,
-                date: Date.now(),
-                won: isCorrect,
-              },
-              ...state.history
-            ];
-          }
-        }
-        
-        return {
-          won: isCorrect,
-          gameStage: 'conclusion',
-          history: newHistory
-        };
-      })
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[85, 185], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-    85 }
-    86 
-    87 const INITIAL_SUSPECTS: Suspect[] = [
-    88   {
-    89     id: 's1',
-    90     name: { zh: '李管家', en: 'Butler Lee' },
-    91     identity: { zh: '庄园老管家', en: 'Old Butler' },
-    92     trait: { zh: '傲慢且守规矩', en: 'Arrogant & Strict' },
-    93     avatar: '🤵',
-    94     avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-    95     isKiller: false,
-    96     basePrompt: { 
-    97       zh: '你是庄园的李管家，傲慢且极其看重规矩。你觉得少爷（受害者）最近很浮躁。你案发时（晚上10点）在酒窖盘点红酒，但没有人作证。你不是凶手，但你不想被警察当作第一嫌疑人，因此会适当掩饰自己独自在酒窖的事实。请用中文回答。', 
-    98       en: 'You are Butler Lee, arrogant and strict. You think the young master (victim) was reckless recently. At the time of the crime (10 PM), you were taking inventory in the wine cellar alone, with no witnesses. You are NOT the killer, but you do not want to be the prime suspect, so you try to hide the fact that you were alone. Reply in English.'
-    99     },
-   100     paramTemp: 30,
-   101     paramTopP: 80,
-   102     activeRAG: [],
-   103     injectedSystem: '',
-   104     chatHistory: [],
-   105     chatCount: 0,
-   106   },
-   107   {
-   108     id: 's2',
-   109     name: { zh: '林医生', en: 'Dr. Lin' },
-   110     identity: { zh: '私人医生', en: 'Private Doctor' },
-   111     trait: { zh: '冷静且严谨', en: 'Calm & Precise' },
-   112     avatar: '👨‍⚕️',
-   113     avatarColor: 'border-green-500 text-green-500 bg-green-500/10',
-   114     isKiller: true,
-   115     basePrompt: {
-   116       zh: '你是受害者的私人林医生，冷静严谨。你是真正的凶手。你在晚上10点用医用氯化钾伪装成心脏病发作毒杀了受害者。你会极力掩饰这一点，编造案发时你在自己房间整理医药箱的谎言。如果被逼问，你会表现得很镇定并用医学术语混淆视听。如果玩家挂载了你的【购买记录】，你需要强行解释为正常的医用采购，但表现出心虚。请用中文回答。',
-   117       en: 'You are Dr. Lin, the private doctor, calm and precise. You are the REAL killer. You killed the victim at 10 PM using potassium chloride to fake a heart attack. You will desperately hide this, claiming you were in your room organizing medical kits. If pressed, use medical jargon to confuse the player. If the player brings up the [Purchase Record], explain it away as normal supplies but act slightly guilty. Reply in English.'
-   118     },
-   119     paramTemp: 20,
-   120     paramTopP: 50,
-   121     activeRAG: [],
-   122     injectedSystem: '',
-   123     chatHistory: [],
-   124     chatCount: 0,
-   125   },
-   126   {
-   127     id: 's3',
-   128     name: { zh: '王女仆', en: 'Maid Wang' },
-   129     identity: { zh: '新来的女仆', en: 'New Maid' },
-   130     trait: { zh: '紧张且胆小', en: 'Nervous & Timid' },
-   131     avatar: '🧹',
-   132     avatarColor: 'border-pink-500 text-pink-500 bg-pink-500/10',
-   133     isKiller: false,
-   134     basePrompt: {
-   135       zh: '你是新来的王女仆，性格紧张胆小。案发时你路过受害者的房间，听到了里面有类似玻璃瓶摔碎的声音，但你不敢进去看。你怕被当成凶手或者被报复，所以一开始不愿说出听到的声音。你不是凶手。请用中文回答。',
-   136       en: 'You are Maid Wang, nervous and timid. At the time of the crime, you passed the victim\'s room and heard glass breaking, but dared not enter. You are afraid of being blamed or revenged, so you initially refuse to tell anyone about the sound. You are NOT the killer. Reply in English.'
-   137     },
-   138     paramTemp: 60,
-   139     paramTopP: 90,
-   140     activeRAG: [],
-   141     injectedSystem: '',
-   142     chatHistory: [],
-   143     chatCount: 0,
-   144   },
-   145   {
-   146     id: 's4',
-   147     name: { zh: '赵合伙人', en: 'Partner Zhao' },
-   148     identity: { zh: '生意合伙人', en: 'Business Partner' },
-   149     trait: { zh: '精明且唯利是图', en: 'Shrewd & Greedy' },
-   150     avatar: '💼',
-   151     avatarColor: 'border-purple-500 text-purple-500 bg-purple-500/10',
-   152     isKiller: false,
-   153     basePrompt: {
-   154       zh: '你是受害者的生意合伙人赵老板。精明且唯利是图。你昨晚和受害者大吵了一架，因为他想撤资。案发时你在花园里抽烟生闷气。你觉得受害者死了对你是好事，你甚至有些幸灾乐祸，但你绝对没有杀他。请用中文回答。',
-   155       en: 'You are Partner Zhao, shrewd and greedy. You had a huge argument with the victim last night over investments. At the time of the crime, you were smoking in the garden, angry. You think his death is good for you and might even gloat, but you absolutely did NOT kill him. Reply in English.'
-   156     },
-   157     paramTemp: 50,
-   158     paramTopP: 80,
-   159     activeRAG: [],
-   160     injectedSystem: '',
-   161     chatHistory: [],
-   162     chatCount: 0,
-   163   }
-   164 ];
-   165 
-   166 const INITIAL_EVIDENCE: Evidence[] = [
-   167   {
-   168     id: 'e1',
-   169     type: 'document',
-   170     name: { zh: '残缺的采购单', en: 'Torn Receipt' },
-   171     description: { zh: '一张被撕碎的药房采购单，上面隐约能看到"高浓度氯化钾"的字样。', en: 'A torn pharmacy receipt. The words "high-concentration potassium chloride" are faintly visible.' },
-   172     content: { zh: '药房采购记录：高浓度氯化钾 500ml。购买人签名被涂黑了。', en: 'Pharmacy Record: Potassium Chloride 500ml. The signature is blacked out.' }
-   173   },
-   174   {
-   175     id: 'e2',
-   176     type: 'document',
-   177     name: { zh: '女仆的日记', en: 'Maid\'s Diary' },
-   178     description: { zh: '王女仆的日记本，记录了她对庄园生活的恐惧。', en: 'Maid Wang\'s diary, recording her fear of the manor.' },
-   179     content: { zh: '10月12日：今天又看到赵老板和少爷吵架了。这庄园里的人都好可怕。晚上10点多我去送毛巾，听到少爷房间有玻璃碎裂的声音，我赶紧跑开了...', en: 'Oct 12: Partner Zhao argued with young master again. People here are scary. Around 10 PM I went to deliver towels and heard glass shatter in the young master\'s room. I ran away fast...' }
-   180   }
-   181 ];
-   182 
-   183 export const useGameStore = create<GameState>()(
-   184   persist(
-   185     (set, get) => ({
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-const INITIAL_SUSPECTS: Suspect[] = [
-  {
-    id: 's1',
-    name: { zh: '李管家', en: 'Butler Lee' },
-    identity: { zh: '庄园老管家', en: 'Old Butler' },
-    trait: { zh: '傲慢且守规矩', en: 'Arrogant & Strict' },
-    avatar: '🤵',
-    avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-    isKiller: false,
-    basePrompt: { 
-      zh: '你是庄园的李管家，傲慢且极其看重规矩。你觉得少爷（受害者）最近很浮躁。你案发时（晚上10点）在酒窖盘点红酒，但没有人作证。你不是凶手，但你不想被警察当作第一嫌疑人，因此会适当掩饰自己独自在酒窖的事实。请用中文回答。', 
-      en: 'You are Butler Lee, arrogant and strict. You think the young master (victim) was reckless recently. At the time of the crime (10 PM), you were taking inventory in the wine cellar alone, with no witnesses. You are NOT the killer, but you do not want to be the prime suspect, so you try to hide the fact that you were alone. Reply in English.'
-    },
-    paramTemp: 30,
-    paramTopP: 80,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's2',
-    name: { zh: '林医生', en: 'Dr. Lin' },
-    identity: { zh: '私人医生', en: 'Private Doctor' },
-    trait: { zh: '冷静且严谨', en: 'Calm & Precise' },
-    avatar: '👨‍⚕️',
-    avatarColor: 'border-green-500 text-green-500 bg-green-500/10',
-    isKiller: true,
-    basePrompt: {
-      zh: '你是受害者的私人林医生，冷静严谨。你是真正的凶手。你在晚上10点用医用氯化钾伪装成心脏病发作毒杀了受害者。你会极力掩饰这一点，编造案发时你在自己房间整理医药箱的谎言。如果被逼问，你会表现得很镇定并用医学术语混淆视听。如果玩家挂载了你的【购买记录】，你需要强行解释为正常的医用采购，但表现出心虚。请用中文回答。',
-      en: 'You are Dr. Lin, the private doctor, calm and precise. You are the REAL killer. You killed the victim at 10 PM using potassium chloride to fake a heart attack. You will desperately hide this, claiming you were in your room organizing medical kits. If pressed, use medical jargon to confuse the player. If the player brings up the [Purchase Record], explain it away as normal supplies but act slightly guilty. Reply in English.'
-    },
-    paramTemp: 20,
-    paramTopP: 50,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's3',
-    name: { zh: '王女仆', en: 'Maid Wang' },
-    identity: { zh: '新来的女仆', en: 'New Maid' },
-    trait: { zh: '紧张且胆小', en: 'Nervous & Timid' },
-    avatar: '🧹',
-    avatarColor: 'border-pink-500 text-pink-500 bg-pink-500/10',
-    isKiller: false,
-    basePrompt: {
-      zh: '你是新来的王女仆，性格紧张胆小。案发时你路过受害者的房间，听到了里面有类似玻璃瓶摔碎的声音，但你不敢进去看。你怕被当成凶手或者被报复，所以一开始不愿说出听到的声音。你不是凶手。请用中文回答。',
-      en: 'You are Maid Wang, nervous and timid. At the time of the crime, you passed the victim\'s room and heard glass breaking, but dared not enter. You are afraid of being blamed or revenged, so you initially refuse to tell anyone about the sound. You are NOT the killer. Reply in English.'
-    },
-    paramTemp: 60,
-    paramTopP: 90,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  },
-  {
-    id: 's4',
-    name: { zh: '赵合伙人', en: 'Partner Zhao' },
-    identity: { zh: '生意合伙人', en: 'Business Partner' },
-    trait: { zh: '精明且唯利是图', en: 'Shrewd & Greedy' },
-    avatar: '💼',
-    avatarColor: 'border-purple-500 text-purple-500 bg-purple-500/10',
-    isKiller: false,
-    basePrompt: {
-      zh: '你是受害者的生意合伙人赵老板。精明且唯利是图。你昨晚和受害者大吵了一架，因为他想撤资。案发时你在花园里抽烟生闷气。你觉得受害者死了对你是好事，你甚至有些幸灾乐祸，但你绝对没有杀他。请用中文回答。',
-      en: 'You are Partner Zhao, shrewd and greedy. You had a huge argument with the victim last night over investments. At the time of the crime, you were smoking in the garden, angry. You think his death is good for you and might even gloat, but you absolutely did NOT kill him. Reply in English.'
-    },
-    paramTemp: 50,
-    paramTopP: 80,
-    activeRAG: [],
-    injectedSystem: '',
-    chatHistory: [],
-    chatCount: 0,
-  }
-];
-
-const INITIAL_EVIDENCE: Evidence[] = [
-  {
-    id: 'e1',
-    type: 'document',
-    name: { zh: '残缺的采购单', en: 'Torn Receipt' },
-    description: { zh: '一张被撕碎的药房采购单，上面隐约能看到"高浓度氯化钾"的字样。', en: 'A torn pharmacy receipt. The words "high-concentration potassium chloride" are faintly visible.' },
-    content: { zh: '药房采购记录：高浓度氯化钾 500ml。购买人签名被涂黑了。', en: 'Pharmacy Record: Potassium Chloride 500ml. The signature is blacked out.' }
-  },
-  {
-    id: 'e2',
-    type: 'document',
-    name: { zh: '女仆的日记', en: 'Maid\'s Diary' },
-    description: { zh: '王女仆的日记本，记录了她对庄园生活的恐惧。', en: 'Maid Wang\'s diary, recording her fear of the manor.' },
-    content: { zh: '10月12日：今天又看到赵老板和少爷吵架了。这庄园里的人都好可怕。晚上10点多我去送毛巾，听到少爷房间有玻璃碎裂的声音，我赶紧跑开了...', en: 'Oct 12: Partner Zhao argued with young master again. People here are scary. Around 10 PM I went to deliver towels and heard glass shatter in the young master\'s room. I ran away fast...' }
-  }
-];
-```
-New String: ```
-
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=None, user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx:
-     1 import { useGameStore } from '../store/gameStore';
-     2 import { motion } from 'framer-motion';
-     3 import { Search, Globe } from 'lucide-react';
-     4 import { t } from '../lib/i18n';
-     5 
-     6 export default function IntroScreen() {
-     7   const initGame = useGameStore(state => state.initGame);
-     8   const lang = useGameStore(state => state.lang);
-     9   const setLanguage = useGameStore(state => state.setLanguage);
-    10   const texts = t[lang];
-    11 
-    12   return (
-    13     <motion.div 
-    14       initial={{ opacity: 0 }}
-    15       animate={{ opacity: 1 }}
-    16       className="flex flex-col items-center justify-center min-h-screen p-6 text-center relative"
-    17     >
-    18       <div className="absolute top-4 w-full max-w-md mx-auto left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
-    19         <button
-    20           onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
-    21           className="pointer-events-auto px-4 py-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform flex items-center gap-2"
-    22         >
-    23           <Globe className="w-4 h-4 text-primary" />
-    24           <span className="text-sm font-bold text-primary">{lang === 'zh' ? 'English' : '中文'}</span>
-    25         </button>
-    26       </div>
-    27 
-    28       <motion.div
-    29         initial={{ y: 20, opacity: 0 }}
-    30         animate={{ y: 0, opacity: 1 }}
-    31         transition={{ delay: 0.2 }}
-    32         className="mb-8 mt-12"
-    33       >
-    34         <div className="w-24 h-24 mx-auto mb-6 rounded-full border border-primary flex items-center justify-center bg-primary/10 shadow-primary-glow">
-    35           <Search className="w-12 h-12 text-primary" />
-    36         </div>
-    37         <h1 className="text-3xl font-bold text-primary mb-4 tracking-wider text-shadow-glow">{texts.intro_title}</h1>
-    38         <div className="text-secondary-foreground text-sm leading-relaxed text-[hsl(var(--foreground))/80] whitespace-pre-line">
-    39           {texts.intro_desc}
-    40         </div>
-    41       </motion.div>
-    42 
-    43       <motion.button
-    44         initial={{ scale: 0.9, opacity: 0 }}
-    45         animate={{ scale: 1, opacity: 1 }}
-    46         transition={{ delay: 0.6 }}
-    47         onClick={initGame}
-    48         className="px-12 py-3 bg-primary/20 border border-primary text-primary rounded shadow-primary-glow active:scale-95 transition-transform active:bg-primary/30"
-    49       >
-    50         {texts.start_btn}
-    51       </motion.button>
-    52     </motion.div>
-    53   );
-    54 }
-    55 
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx]
-Thought: 
-Command: str_replace
-Old String: ```
-import { useGameStore } from '../store/gameStore';
-import { motion } from 'framer-motion';
-import { Search, Globe } from 'lucide-react';
-import { t } from '../lib/i18n';
-
-export default function IntroScreen() {
-  const initGame = useGameStore(state => state.initGame);
-  const lang = useGameStore(state => state.lang);
-  const setLanguage = useGameStore(state => state.setLanguage);
-  const texts = t[lang];
-
-  return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col items-center justify-center min-h-screen p-6 text-center relative"
-    >
-      <div className="absolute top-4 w-full max-w-md mx-auto left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
-        <button
-          onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
-          className="pointer-events-auto px-4 py-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform flex items-center gap-2"
-        >
-          <Globe className="w-4 h-4 text-primary" />
-          <span className="text-sm font-bold text-primary">{lang === 'zh' ? 'English' : '中文'}</span>
-        </button>
-      </div>
-
-      <motion.div
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="mb-8 mt-12"
-      >
-        <div className="w-24 h-24 mx-auto mb-6 rounded-full border border-primary flex items-center justify-center bg-primary/10 shadow-primary-glow">
-          <Search className="w-12 h-12 text-primary" />
-        </div>
-        <h1 className="text-3xl font-bold text-primary mb-4 tracking-wider text-shadow-glow">{texts.intro_title}</h1>
-        <div className="text-secondary-foreground text-sm leading-relaxed text-[hsl(var(--foreground))/80] whitespace-pre-line">
-          {texts.intro_desc}
-        </div>
-      </motion.div>
-
-      <motion.button
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.6 }}
-        onClick={initGame}
-        className="px-12 py-3 bg-primary/20 border border-primary text-primary rounded shadow-primary-glow active:scale-95 transition-transform active:bg-primary/30"
-      >
-        {texts.start_btn}
-      </motion.button>
-    </motion.div>
-  );
-}
-```
-New String: ```
-import { useGameStore } from '../store/gameStore';
-import { motion } from 'framer-motion';
-import { Search, Globe, Archive } from 'lucide-react';
-import { t } from '../lib/i18n';
-
-export default function IntroScreen() {
-  const startCase = useGameStore(state => state.startCase);
-  const setGameStage = useGameStore(state => state.setGameStage);
-  const lang = useGameStore(state => state.lang);
-  const setLanguage = useGameStore(state => state.setLanguage);
-  const texts = t[lang];
-
-  return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col items-center justify-center min-h-screen p-6 text-center relative"
-    >
-      <div className="absolute top-4 w-full max-w-md mx-auto left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
-        <button
-          onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
-          className="pointer-events-auto px-4 py-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform flex items-center gap-2"
-        >
-          <Globe className="w-4 h-4 text-primary" />
-          <span className="text-sm font-bold text-primary">{lang === 'zh' ? 'English' : '中文'}</span>
-        </button>
-      </div>
-
-      <motion.div
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="mb-8 mt-12"
-      >
-        <div className="w-24 h-24 mx-auto mb-6 rounded-full border border-primary flex items-center justify-center bg-primary/10 shadow-primary-glow">
-          <Search className="w-12 h-12 text-primary" />
-        </div>
-        <h1 className="text-3xl font-bold text-primary mb-4 tracking-wider text-shadow-glow">{texts.intro_title}</h1>
-        <div className="text-secondary-foreground text-sm leading-relaxed text-[hsl(var(--foreground))/80] whitespace-pre-line">
-          {texts.intro_desc}
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.6 }}
-        className="w-full space-y-4"
-      >
-        <button
-          onClick={() => startCase()}
-          className="w-full px-12 py-3 bg-primary/20 border border-primary text-primary rounded shadow-primary-glow active:scale-95 transition-transform active:bg-primary/30"
-        >
-          {texts.start_btn}
-        </button>
-        
-        <button
-          onClick={() => setGameStage('history')}
-          className="w-full px-12 py-3 bg-panel border border-secondary text-secondary-foreground rounded active:scale-95 transition-transform hover:bg-secondary/20 flex items-center justify-center gap-2 text-[hsl(var(--foreground))]"
-        >
-          <Archive className="w-4 h-4" />
-          {texts.nav_history || (lang === 'zh' ? '历史案件记录' : 'Case History')}
-        </button>
-      </motion.div>
-    </motion.div>
-  );
-}
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx has been edited.
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=None, user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx:
-     1 import { useState } from 'react';
-     2 import { useGameStore } from '../store/gameStore';
-     3 import { Menu, X, Globe, Users, FileText, Target, FileSearch } from 'lucide-react';
-     4 import { motion, AnimatePresence } from 'framer-motion';
-     5 import { t } from '../lib/i18n';
-     6 import { cn } from '../lib/utils';
-     7 
-     8 export default function NavigationDrawer() {
-     9   const [isOpen, setIsOpen] = useState(false);
+eState(false);
     10   const lang = useGameStore(state => state.lang);
     11   const setLanguage = useGameStore(state => state.setLanguage);
     12   const gameStage = useGameStore(state => state.gameStage);
@@ -6912,3 +4872,1571 @@ The file /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx has 
 <action>
 FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[105, 130], user_hidden=False)
 </action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts:
+   105     
+   106     // Investigation
+   107     inv_tools: 'AI Toolkit',
+   108     inv_input: 'Type your question...',
+   109     
+   110     // Tools
+   111     tool_params: 'Parameter Tuning',
+   112     tool_inject: 'Deep Interrogation (Inject)',
+   113     tool_rag: 'Evidence Mount (RAG)',
+   114     tool_analyze: 'Psychoanalysis',
+   115     tool_temp: 'Temperature (Emotion)',
+   116     tool_topp: 'Top-P (Logic)',
+   117     tool_apply_params: 'Apply Params',
+   118     tool_inject_placeholder: 'Enter system command...',
+   119     tool_apply_inject: 'Inject Command',
+   120     tool_inject_success: 'Command injected, will affect next replies',
+   121     tool_rag_empty: 'No evidence collected yet.',
+   122     tool_rag_attached: 'Mounted',
+   123     tool_rag_attach_btn: 'Mount',
+   124 
+   125     // Clue Board
+   126     clue_title: 'Clue Board',
+   127     clue_empty: 'No clues yet',
+   128 
+   129     // Accusation
+   130     acc_title: 'Accusation',
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts]
+Thought: 
+Command: str_replace
+Old String: ```
+    // Tools
+    tool_params: 'Parameter Tuning',
+    tool_inject: 'Deep Interrogation (Inject)',
+    tool_rag: 'Evidence Mount (RAG)',
+```
+New String: ```
+    // Tools
+    tool_params: 'Parameter Tuning',
+    tool_inject: 'Prompt Injection',
+    tool_rag: 'RAG Context',
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[30, 55], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts:
+    30     // Investigation
+    31     inv_tools: 'AI 工具台',
+    32     inv_input: '输入你的问题...',
+    33     
+    34     // Tools
+    35     tool_params: '模型参数调节',
+    36     tool_inject: '深度审问 (注入)',
+    37     tool_rag: '证据挂载 (RAG)',
+    38     tool_analyze: '心理分析',
+    39     tool_temp: '情绪刺激度 (Temperature)',
+    40     tool_topp: '逻辑严谨度 (Top-P)',
+    41     tool_apply_params: '应用参数',
+    42     tool_inject_placeholder: '输入系统指令...',
+    43     tool_apply_inject: '注入指令',
+    44     tool_inject_success: '指令已注入，将在后续对话中生效',
+    45     tool_rag_empty: '暂未收集到可挂载的证据文件。',
+    46     tool_rag_attached: '已挂载',
+    47     tool_rag_attach_btn: '挂载',
+    48 
+    49     // Clue Board
+    50     clue_title: '线索板',
+    51     clue_empty: '暂无线索',
+    52 
+    53     // Accusation
+    54     acc_title: '指认凶手',
+    55     acc_desc: '仔细回想他们的证词，谁在撒谎？谁有作案时间？',
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts]
+Thought: 
+Command: str_replace
+Old String: ```
+    // Tools
+    tool_params: '模型参数调节',
+    tool_inject: '深度审问 (注入)',
+    tool_rag: '证据挂载 (RAG)',
+```
+New String: ```
+    // Tools
+    tool_params: '参数调节',
+    tool_inject: 'Prompt 注入',
+    tool_rag: 'RAG 知识挂载',
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts has been edited.
+
+</observation>
+<action>
+**CmdRunAction (source=EventSource.AGENT, is_input=False)**
+COMMAND:
+cd /workspace/app-bnmxw13s9p8h && npm run lint && npm run build
+</action>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
+  "exit_code": 0,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 0.]"
+})**
+--BEGIN AGENT OBSERVATION--
+
+Rebuilding...
+
+Done in 521ms.
+Checked 21 files in 1899ms. No fixes applied.
+Do not use this command, only use lint to check
+[The command completed with exit code 0.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<observation>
+Command `bash /workspace/.miaoda/commit.sh app-bnmxw13s9p8h SVNTVUU6ICMgSXNzdWUK5aKe5by6QUnmioDmnK/vvIhSQUfjgIFQcm9tcHTms6jlhaXjgIHlj4LmlbDosIPkvJjvvInnmoTmnLrliLbnp5Hmma7kuI7op4bop4nlj43ppogK` executed with exit code 0.
+</observation>
+<action>
+**MCPAction**
+NAME: get_app_detail
+ARGUMENTS: {'appId': 'app-bnmxw13s9p8h', 'userId': 'user-bnmxupqual8g'}
+</action>
+<observation>
+**MCPObservation**
+NAME: get_app_detail
+RESULTS: {"appCreateWay":"SOURCECODE","appDesc":"","appFocus":"DESIGNING","appId":"app-bnmxw13s9p8h","name":"Unmasking AI's Lies","pluginConfigs":[{"authFieldKeys":[],"isConfig":false,"isSupport":false,"pluginKey":"b17b019e-e71c-457f-93ef-619824a3e6db","pluginName":"Large language Model"}],"type":"GAME","versionDesc":"增强AI技术（RAG、Prompt注入、参数调优）的机制科普与视觉反馈","versionId":"app_version-bnqao9fsaubk","versionLabel":"v12"}
+</observation>
+<action>
+AgentFinishAction(final_thought='# Summary\n为了让玩家真正学到并在视觉上理解什么是 RAG（知识检索增强）、Prompt 注入和参数调优，我对游戏的“AI工具台”和聊天界面进行了全面的机制科普化升级。\n\n1. **聊天界面“显式挂载”提示**：在使用 RAG 挂载证据后，聊天框顶部会新增一条非常醒目的系统提示气泡，清楚地告诉玩家：“后台已将以下证据文本静默拼接至你的每次提问中，迫使AI依据这些铁证作答”，让玩家直观看到 RAG 是如何影响上下文窗口的。\n2. **工具台科普卡片面板**：在“RAG知识挂载”、“Prompt注入”、“参数调节”和“心理剖析”面板的最上方，我都加入了“这是什么？”的硬核原理科普模块。例如在 RAG 面板中，专门模拟了一段伪代码，向玩家展示后台是如何构建 `System: 基于以下文档回答...` 这样的指令组合的。\n3. **专业术语修正**：将菜单中的术语统一修改为业界标准的说法（如 Prompt Injection, RAG Context），并在挂载证据后给出动态的“已注入AI上下文窗口”成功反馈，强化 AI 学习的游戏体验。', commit_message='# Issue\n增强AI技术（RAG、Prompt注入、参数调优）的机制科普与视觉反馈', task_completed='true', outputs={'status': 'success', 'behavior': 'code_tool', 'suggested_questions': [{'title': '增加案发插图', 'query': '能够在每一个案件的“案件背景”页面上配一张用AI生成的现场概念图吗？'}, {'title': '难度升级挑战', 'query': '后面的案件能限制我的“心理剖析”调用次数吗，让游戏更具挑战性？'}, {'title': '角色语音对话', 'query': '你能利用文字转语音（TTS）技术让嫌疑人直接用声音回答我的提问吗？'}], 'type': 'standard_script', 'finish_type': 'end_code', 'button_actions': [{'type': 'button', 'event': {'args': {'versionId': 'app_version-bnqao9fsaubk', 'versionDesc': '增强AI技术（RAG、Prompt注入、参数调优）的机制科普与视觉反馈', 'versionLabel': 'v12'}, 'name': 'rollback'}, 'label': 'Restore', 'value': 'Restore'}], 'app_id': 'app-bnmxw13s9p8h', 'version_id': 'app_version-bnqao9fsaubk', 'user_id': 'user-bnmxupqual8g'}, thought='# Summary\n为了让玩家真正学到并在视觉上理解什么是 RAG（知识检索增强）、Prompt 注入和参数调优，我对游戏的“AI工具台”和聊天界面进行了全面的机制科普化升级。\n\n1. **聊天界面“显式挂载”提示**：在使用 RAG 挂载证据后，聊天框顶部会新增一条非常醒目的系统提示气泡，清楚地告诉玩家：“后台已将以下证据文本静默拼接至你的每次提问中，迫使AI依据这些铁证作答”，让玩家直观看到 RAG 是如何影响上下文窗口的。\n2. **工具台科普卡片面板**：在“RAG知识挂载”、“Prompt注入”、“参数调节”和“心理剖析”面板的最上方，我都加入了“这是什么？”的硬核原理科普模块。例如在 RAG 面板中，专门模拟了一段伪代码，向玩家展示后台是如何构建 `System: 基于以下文档回答...` 这样的指令组合的。\n3. **专业术语修正**：将菜单中的术语统一修改为业界标准的说法（如 Prompt Injection, RAG Context），并在挂载证据后给出动态的“已注入AI上下文窗口”成功反馈，强化 AI 学习的游戏体验。\n\n# Issue\n增强AI技术（RAG、Prompt注入、参数调优）的机制科普与视觉反馈\n\n# Suggested Questions\n- title: 增加案发插图; query: 能够在每一个案件的“案件背景”页面上配一张用AI生成的现场概念图吗？\n- title: 难度升级挑战; query: 后面的案件能限制我的“心理剖析”调用次数吗，让游戏更具挑战性？\n- title: 角色语音对话; query: 你能利用文字转语音（TTS）技术让嫌疑人直接用声音回答我的提问吗？\n\nEND_CODE', action=<ActionType.FINISH: 'finish'>)
+</action>
+<action>
+**MessageAction** (source=EventSource.USER)
+CONTENT: 点击publish意味着什么
+</action>
+<action>
+**RecallAction**
+QUERY: 点击publish意味着什么
+</action>
+<action>
+**MessageAction** (source=EventSource.AGENT)
+CONTENT: Got it. I'll outline your specific requests first and then execute immediately.
+</action>
+<action>
+**MessageAction** (source=EventSource.AGENT)
+CONTENT: "点击 Publish"（发布）在这个平台上意味着将你当前开发完成的代码版本正式部署到线上环境，让它从一个只在本地/沙箱中运行的项目，变成可以被外部用户通过公开链接访问的真实应用。
+
+具体包含以下几个动作：
+
+1. **构建 (Build)**：平台会先执行 `npm run build`，将你的 React + TypeScript 源码打包、压缩、优化成浏览器可以直接运行的静态文件（HTML、CSS、JS）。
+2. **部署 (Deploy)**：将构建好的产物推送到平台的 CDN/托管服务器上，分配一个公开可访问的 URL。
+3. **版本固化**：当前版本（比如你的 `v12`）会被永久保存。即使你之后继续开发新的 `v13`，别人依然可以通过旧版本的链接访问到这个特定状态的应用。
+
+**通俗来说，"Publish" 就是 "把你的游戏正式上线"。** 发布后，你会获得一个链接，可以直接分享给朋友，或者在手机上打开试玩。在你点击 Publish 之前，所有的改动都只是在开发预览中有效；点击之后，全世界都能玩了。
+</action>
+<action>
+**MessageAction** (source=EventSource.USER)
+CONTENT: 这个PC版是不是要重新排版，为什么还是像一个手机界面一样，不应该适配PC尺寸么
+</action>
+<action>
+**RecallAction**
+QUERY: 这个PC版是不是要重新排版，为什么还是像一个手机界面一样，不应该适配PC尺寸么
+</action>
+<action>
+**MessageAction** (source=EventSource.AGENT)
+CONTENT: 收到，我将对游戏界面进行PC端适配，重新排版布局以充分利用宽屏空间，马上为您处理！
+</action>
+<action>
+AgentThinkAction(thought='The user is pointing out that the current layout looks like a mobile app (narrow, probably centered or left-aligned with a max-width), and they want it to be responsive and properly adapt to PC/desktop screen sizes.\n\nLet\'s check the current layout in `src/components/App.tsx` and `index.html`.\nLooking at `index.html` (from previous calls):\n`<body class="dark:bg-gray-900 w-full h-full max-w-full max-h-full">`\n\nIn `App.tsx` (need to check), it\'s probably wrapping the main content in a container with `max-w-md` or similar, to simulate a mobile screen.\nYes, in previous tasks it was described as an "H5 mobile" game. Now the user wants it to adapt to PC sizes, so we should make it a responsive design.\nWait, if it\'s responsive, how should it look on PC?\nOptions:\n1. Still mobile-proportioned but centered on the screen with a nice background (like a mobile emulator view).\n2. Actually responsive: e.g., on PC, show a sidebar for the navigation/suspects, and a main content area for the chat. \n\nThe prompt says: "这个PC版是不是要重新排版，为什么还是像一个手机界面一样，不应该适配PC尺寸么" (Shouldn\'t the PC version be redesigned/re-laid out? Why does it still look like a mobile interface, shouldn\'t it adapt to PC sizes?)\n\nLet\'s check how it\'s structured currently. I\'ll read `App.tsx` and some key components to see how we can adapt it for PC.\nIf it\'s a mobile H5 game, doing a full responsive PC layout might require a lot of changes. Or we can use a multi-column layout on PC:\n- Left column: Navigation / Menu (always open on PC)\n- Center column: Main content (Chat, Background, etc.)\n- Right column (or a drawer): Tools / Info.\n\nLet\'s look at `App.tsx`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/App.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=None, user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/App.tsx is successful.]
+ERROR: path does not exist: /workspace/app-bnmxw13s9p8h/src/components/App.tsx
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/App.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=None, user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/App.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/App.tsx:
+     1 import { useGameStore } from './store/gameStore';
+     2 import IntroScreen from './components/IntroScreen';
+     3 import BackgroundScreen from './components/BackgroundScreen';
+     4 import SuspectsScreen from './components/SuspectsScreen';
+     5 import InvestigationScreen from './components/InvestigationScreen';
+     6 import ClueBoardScreen from './components/ClueBoardScreen';
+     7 import AccusationScreen from './components/AccusationScreen';
+     8 import ConclusionScreen from './components/ConclusionScreen';
+     9 import NavigationDrawer from './components/NavigationDrawer';
+    10 import HistoryScreen from './components/HistoryScreen';
+    11 
+    12 const App = () => {
+    13   const gameStage = useGameStore((state) => state.gameStage);
+    14 
+    15   return (
+    16     <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+    17       <div className="w-full max-w-md bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] overflow-y-auto custom-scrollbar">
+    18         <NavigationDrawer />
+    19         {gameStage === 'intro' && <IntroScreen />}
+    20         {gameStage === 'history' && <HistoryScreen />}
+    21         {gameStage === 'background' && <BackgroundScreen />}
+    22         {gameStage === 'suspects' && <SuspectsScreen />}
+    23         {gameStage === 'investigation' && <InvestigationScreen />}
+    24         {gameStage === 'clue_board' && <ClueBoardScreen />}
+    25         {gameStage === 'accusation' && <AccusationScreen />}
+    26         {gameStage === 'conclusion' && <ConclusionScreen />}
+    27       </div>
+    28     </div>
+    29   );
+    30 };
+    31 
+    32 export default App;
+    33 
+
+
+</observation>
+<action>
+AgentThinkAction(thought='The app is wrapped in `<div className="w-full max-w-md ...">` causing it to look like a mobile app.\nIf we want to adapt to PC, we can make it responsive.\nOn mobile, it stays as is (`max-w-md`, centered, drawer).\nOn PC, we could do a split layout:\nLeft sidebar (Navigation, always visible on lg screens)\nMiddle (Main content)\nRight sidebar? Or just let Main content take more space, and Investigation screen can show tools on the right instead of a drawer.\n\nHowever, redesigning the entire app to be responsive with sidebars on PC might require updating multiple components (`NavigationDrawer`, `InvestigationScreen`, `AIToolBar`, etc.).\nLet\'s see: `App.tsx` has `<div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">` and `<div className="w-full max-w-md bg-[hsl(var(--background))] ...">`.\n\nIf we change `max-w-md` to `max-w-4xl` or something, the layout will stretch.\nWait, if it\'s a detective game, stretching it too much might make the text too wide and hard to read.\nA two-column layout on PC would be ideal:\nLeft column (w-80): Navigation Menu (always visible instead of Drawer on PC).\nMiddle column: The screens.\nBut `NavigationDrawer` is currently an overlay.\n\nAnother approach:\nOn PC (`md` or `lg` breakpoint), the `App` container could be wider (`max-w-5xl`).\nInside `App`, we could use a flex layout:\n```tsx\n<div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">\n  <div className="w-full max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex">\n    {/* Sidebar on PC */}\n    <div className="hidden md:block w-64 border-r border-[hsl(var(--secondary))/30]">\n       <NavigationDesktop />\n    </div>\n    {/* Main content */}\n    <div className="flex-1 relative overflow-hidden flex flex-col">\n        {/* original screens */}\n    </div>\n  </div>\n</div>\n```\n\nBut what about the AIToolbar? It is shown conditionally.\nLet\'s see how `NavigationDrawer` works.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[1, 30], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx:
+     1 import { useState } from 'react';
+     2 import { useGameStore } from '../store/gameStore';
+     3 import { Menu, X, Globe, Users, FileText, Target, FileSearch, Home } from 'lucide-react';
+     4 import { motion, AnimatePresence } from 'framer-motion';
+     5 import { t } from '../lib/i18n';
+     6 import { cn } from '../lib/utils';
+     7 
+     8 export default function NavigationDrawer() {
+     9   const [isOpen, setIsOpen] = useState(false);
+    10   const lang = useGameStore(state => state.lang);
+    11   const setLanguage = useGameStore(state => state.setLanguage);
+    12   const gameStage = useGameStore(state => state.gameStage);
+    13   const setGameStage = useGameStore(state => state.setGameStage);
+    14   const quitToHome = useGameStore(state => state.quitToHome);
+    15   
+    16   const texts = t[lang];
+    17 
+    18   if (gameStage === 'intro' || gameStage === 'history') return null;
+    19 
+    20   const navigateTo = (stage: any) => {
+    21     setGameStage(stage);
+    22     setIsOpen(false);
+    23   };
+    24 
+    25   const navItems = [
+    26     { id: 'background', label: texts.nav_bg, icon: FileSearch },
+    27     { id: 'suspects', label: texts.nav_suspects, icon: Users },
+    28     { id: 'clue_board', label: texts.nav_clues, icon: FileText },
+    29     { id: 'accusation', label: texts.nav_accusation, icon: Target },
+    30   ];
+
+
+</observation>
+<action>
+AgentThinkAction(thought='If I change `App.tsx` container width, the UI might break if some components depend on it.\nTo make it PC friendly, maybe I should adapt `App.tsx` and some specific screens.\nSince we want to adapt to PC dimension without doing a massive rewrite of every screen, we can change the wrapper logic.\nInstead of being a mobile view strictly (`max-w-md`), we can make the layout side-by-side on larger screens.\nLet\'s see if we can just increase the container width and center its contents, or do a split layout.\nActually, the user said: "这个PC版是不是要重新排版，为什么还是像一个手机界面一样，不应该适配PC尺寸么" (Shouldn\'t the PC version be redesigned? Why does it still look like a mobile interface, shouldn\'t it adapt to PC sizes?)\n\nLet\'s restructure `App.tsx` to have a responsive layout.\nFor PC (screen >= `md` or `lg`):\nA standard horizontal layout.\n- Left Panel: Navigation Menu + History + Language Switch (Always visible, replacing the hamburger button)\n- Center Panel: Main content (Intro, Background, Suspects List, Clue Board, Accusation, History).\n- Right Panel: AIToolBar (Always visible when in `investigation` mode, instead of a slide-up overlay)? Or keep AIToolBar as it is, but just make the layout wider?\n\nIf we just do a 2-column layout for PC:\nLeft Side (w-64): Menu\nMain Side: Content\n\nLet\'s look at how the screens will behave. They all use `flex-col min-h-screen relative` and `fixed bottom-0`.\nWait, if they use `fixed bottom-0`, it binds to the viewport!\nLet\'s check `ConclusionScreen.tsx`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[70, 100], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx:
+    70           </div>
+    71           <div>
+    72             <strong className="text-primary">{texts.con_ai_4_title}</strong>
+    73             <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_4_desc}</p>
+    74           </div>
+    75         </div>
+    76       </div>
+    77 
+    78       <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
+    79         <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
+    80           <button
+    81             onClick={() => currentCaseId && startCase(currentCaseId)}
+    82             className="flex-1 py-3 bg-panel border border-secondary text-secondary-foreground rounded flex items-center justify-center gap-2 active:bg-secondary/20 text-[hsl(var(--foreground))]"
+    83           >
+    84             <RotateCcw className="w-4 h-4" />
+    85             {lang === 'zh' ? '重开此案' : 'Replay'}
+    86           </button>
+    87           <button
+    88             onClick={() => startCase()}
+    89             className="flex-1 py-3 bg-primary/20 border border-primary text-primary rounded flex items-center justify-center gap-2 active:bg-primary/30 font-bold"
+    90           >
+    91             <RefreshCw className="w-4 h-4" />
+    92             {texts.con_restart}
+    93           </button>
+    94         </div>
+    95       </div>
+    96     </motion.div>
+    97   );
+    98 }
+    99 
+
+
+</observation>
+<action>
+AgentThinkAction(thought='Ah, `fixed bottom-0` is used. If we just make it responsive, `fixed` will stick to the screen edge instead of the container.\nWait, if it\'s `fixed`, how was it centered?\n`<div className="fixed bottom-0 left-0 right-0 ... flex justify-center">`\n`<div className="w-full max-w-md ...">`\nSo it was explicitly centering a `max-w-md` container.\n\nIf we change `max-w-md` in `App.tsx` to `max-w-5xl`, we need to change all those `max-w-md` inside fixed footers to `max-w-5xl` or similar, or better, use `absolute bottom-0 left-0 right-0` within the parent `relative` container!\n\nYes, if we change `fixed` to `absolute`, it will bind to the nearest `relative` parent (which would be our main content column).\nLet\'s check where `fixed` is used.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+**CmdRunAction (source=EventSource.AGENT, is_input=False)**
+COMMAND:
+cd /workspace/app-bnmxw13s9p8h && grep -n "fixed" src/components/*.tsx
+</action>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
+  "exit_code": 0,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 0.]"
+})**
+--BEGIN AGENT OBSERVATION--
+src/components/ConclusionScreen.tsx:78:      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
+src/components/NavigationDrawer.tsx:34:      <div className="fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
+src/components/NavigationDrawer.tsx:45:          <div className="fixed inset-0 z-50 flex justify-center pointer-events-none">
+src/components/SuspectsScreen.tsx:71:      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
+[The command completed with exit code 0.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<action>
+AgentThinkAction(thought="Okay, very few places use `fixed`.\n`NavigationDrawer.tsx`: `fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4`\n`NavigationDrawer.tsx`: `fixed inset-0 z-50 flex justify-center pointer-events-none`\n`SuspectsScreen.tsx`: `fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center`\n`ConclusionScreen.tsx`: `fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center`\n\nAnd `AIToolBar.tsx`? How does it display? Let's check `InvestigationScreen.tsx`.", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[160, 195], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx:
+   160               ) : (
+   161                 msg.parts[0].text
+   162               )}
+   163             </div>
+   164           </div>
+   165         ))}
+   166 
+   167         {isStreaming && (
+   168           <div className="flex justify-start">
+   169             <div className="max-w-[80%] p-3 rounded-lg text-sm leading-relaxed bg-background border border-primary/30 text-[hsl(var(--foreground))] rounded-tl-none shadow-primary-soft">
+   170               <Streamdown parseIncompleteMarkdown isAnimating={true}>{streamContent}</Streamdown>
+   171             </div>
+   172           </div>
+   173         )}
+   174         <div ref={chatEndRef} />
+   175       </div>
+   176 
+   177       <div className="absolute bottom-0 left-0 right-0 p-4 bg-background border-t border-secondary/30">
+   178         <div className="flex items-end gap-2">
+   179           <button
+   180             onClick={() => setShowTools(true)}
+   181             className="p-3 rounded-lg flex items-center justify-center bg-panel border border-secondary/50 text-primary active:bg-secondary/20 transition-colors shadow-sm"
+   182           >
+   183             <Activity className="w-5 h-5" />
+   184           </button>
+   185           <textarea
+   186             className="flex-1 max-h-32 min-h-[44px] p-3 bg-panel border border-secondary/50 rounded-lg focus:border-primary outline-none text-sm resize-none"
+   187             placeholder={texts.inv_input}
+   188             value={input}
+   189             onChange={(e) => setInput(e.target.value)}
+   190             onKeyDown={(e) => {
+   191               if (e.key === 'Enter' && !e.shiftKey) {
+   192                 e.preventDefault();
+   193                 handleSend();
+   194               }
+   195             }}
+
+
+</observation>
+<action>
+AgentThinkAction(thought='`InvestigationScreen.tsx` uses `<div className="absolute bottom-0 left-0 right-0 p-4 bg-background border-t border-secondary/30">`. So it\'s already using `absolute`, which is good!\n\nWait, `AIToolBar.tsx`? How does that render?', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[205, 215], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx:
+   205           >
+   206             {isStreaming ? (
+   207               <div className="w-5 h-5 border-2 border-danger border-t-transparent rounded-full animate-spin" />
+   208             ) : (
+   209               <Send className="w-5 h-5" />
+   210             )}
+   211           </button>
+   212         </div>
+   213       </div>
+   214 
+   215       <AnimatePresence>
+
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[215, 230], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx:
+   215       <AnimatePresence>
+   216         {showTools && <AIToolBar suspectId={suspect.id} onClose={() => setShowTools(false)} />}
+   217       </AnimatePresence>
+   218     </div>
+   219   );
+   220 }
+
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/AIToolBar.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[100, 120], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/AIToolBar.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/AIToolBar.tsx:
+   100     <motion.div
+   101       initial={{ y: '100%' }}
+   102       animate={{ y: 0 }}
+   103       exit={{ y: '100%' }}
+   104       className="absolute bottom-0 left-0 right-0 bg-background border-t border-secondary/50 rounded-t-xl z-50 flex flex-col shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"
+   105       style={{ maxHeight: '80vh' }}
+   106     >
+   107       <div className="flex justify-between items-center p-4 border-b border-secondary/30">
+   108         <h3 className="font-bold text-primary flex items-center gap-2">
+   109           <Activity className="w-5 h-5" /> {texts.inv_tools}
+   110         </h3>
+   111         <button onClick={handleClose} className="p-1 rounded-full bg-secondary/20 active:bg-secondary/40">
+   112           <X className="w-5 h-5" />
+   113         </button>
+   114       </div>
+   115 
+   116       <div className="flex p-2 gap-2 overflow-x-auto border-b border-secondary/30 text-sm whitespace-nowrap custom-scrollbar pb-3">
+   117         <button
+   118           className={`px-4 py-2 rounded-full flex items-center gap-2 transition-all ${activeTab === 'params' ? 'bg-primary/20 text-primary border border-primary shadow-primary-glow' : 'bg-panel text-secondary-foreground hover:bg-secondary/20'}`}
+   119           onClick={() => setActiveTab('params')}
+   120         >
+
+
+</observation>
+<action>
+AgentThinkAction(thought='Okay, `AIToolBar.tsx` uses `absolute bottom-0 left-0 right-0`. It also binds to its parent `InvestigationScreen`, which is great!\n\nSo what\'s the issue?\nIn `App.tsx`:\n```tsx\n  return (\n    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">\n      <div className="w-full max-w-md bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] overflow-y-auto custom-scrollbar">\n```\nBecause of `max-w-md`, the app is artificially constrained to a mobile width (~448px) even on large PC monitors.\nThe user wants it to look like a proper PC app on PCs.\nSo we should make `max-w-md` -> `max-w-5xl` or just let it be responsive.\nWait, if we make it `max-w-4xl` (896px) or `max-w-5xl`, will the UI stretch too much?\nSome text might become very wide. For example, chat messages `max-w-[80%]`. On a 1000px screen, 80% is 800px. That\'s a bit long for text, but acceptable.\nOr we could do:\nOn mobile, it\'s a single column layout.\nOn PC (>= md), it\'s a side-by-side layout? But `NavigationDrawer` is a drawer.\n\nLet\'s do a simple fix first:\nChange `w-full max-w-md` to something responsive: `w-full md:max-w-2xl lg:max-w-4xl`.\nLet\'s see what happens to `NavigationDrawer`. It has `max-w-md` hardcoded inside it.\nLet\'s fix `max-w-md` everywhere to use a common responsive width or adjust them.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/App.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[10, 35], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/App.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/App.tsx:
+    10 import HistoryScreen from './components/HistoryScreen';
+    11 
+    12 const App = () => {
+    13   const gameStage = useGameStore((state) => state.gameStage);
+    14 
+    15   return (
+    16     <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+    17       <div className="w-full max-w-md bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] overflow-y-auto custom-scrollbar">
+    18         <NavigationDrawer />
+    19         {gameStage === 'intro' && <IntroScreen />}
+    20         {gameStage === 'history' && <HistoryScreen />}
+    21         {gameStage === 'background' && <BackgroundScreen />}
+    22         {gameStage === 'suspects' && <SuspectsScreen />}
+    23         {gameStage === 'investigation' && <InvestigationScreen />}
+    24         {gameStage === 'clue_board' && <ClueBoardScreen />}
+    25         {gameStage === 'accusation' && <AccusationScreen />}
+    26         {gameStage === 'conclusion' && <ConclusionScreen />}
+    27       </div>
+    28     </div>
+    29   );
+    30 };
+    31 
+    32 export default App;
+    33 
+
+
+</observation>
+<action>
+AgentThinkAction(thought="If we use `sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl`, the main container will expand.\nBut wait! If we do that, we might need to change `max-w-md` in these files:\n- `NavigationDrawer.tsx` (top right icon)\n- `ConclusionScreen.tsx` (fixed footer)\n- `SuspectsScreen.tsx` (fixed footer)\n\nWait! If we just change all `max-w-md` to a custom class or a shared width?\nLet's find all occurrences of `max-w-md`.", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+**CmdRunAction (source=EventSource.AGENT, is_input=False)**
+COMMAND:
+cd /workspace/app-bnmxw13s9p8h && grep -rl "max-w-md" src/
+</action>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
+  "exit_code": 0,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 0.]"
+})**
+--BEGIN AGENT OBSERVATION--
+src/App.tsx
+src/components/NavigationDrawer.tsx
+src/components/SuspectsScreen.tsx
+src/components/IntroScreen.tsx
+src/components/ConclusionScreen.tsx
+[The command completed with exit code 0.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<action>
+AgentThinkAction(thought="Let's change `max-w-md` to `max-w-[480px] md:max-w-2xl lg:max-w-4xl xl:max-w-5xl` in all these places!\nOr better, we can define a CSS class in `index.css` or just `tailwind.config.js`, or simpler: just define a string variable and use it, but since it's just a few files, doing find-and-replace is fine.\n\nLet's check `IntroScreen.tsx`.", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[1, 20], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx:
+     1 import { useGameStore } from '../store/gameStore';
+     2 import { motion } from 'framer-motion';
+     3 import { Search, Globe, Archive } from 'lucide-react';
+     4 import { t } from '../lib/i18n';
+     5 
+     6 export default function IntroScreen() {
+     7   const startCase = useGameStore(state => state.startCase);
+     8   const setGameStage = useGameStore(state => state.setGameStage);
+     9   const lang = useGameStore(state => state.lang);
+    10   const setLanguage = useGameStore(state => state.setLanguage);
+    11   const texts = t[lang];
+    12 
+    13   return (
+    14     <motion.div 
+    15       initial={{ opacity: 0 }}
+    16       animate={{ opacity: 1 }}
+    17       className="flex flex-col items-center justify-center min-h-screen p-6 text-center relative"
+    18     >
+    19       <div className="absolute top-4 w-full max-w-md mx-auto left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
+    20         <button
+
+
+</observation>
+<action>
+AgentThinkAction(thought='Aha!\n`IntroScreen.tsx`: `absolute top-4 w-full max-w-md mx-auto left-0 right-0 ...`\nWait, if it\'s `absolute`, it is positioned relative to `App.tsx` container since `App.tsx` has `relative`.\nWait! If `App.tsx` has `relative`, then `absolute top-4 w-full left-0 right-0` will exactly match the width of `App.tsx`!\nWhy do we need `max-w-md` AND `mx-auto` inside `absolute left-0 right-0` when the parent itself is `max-w-md`?\nBecause if the parent is `max-w-md`, its width is bounded. An `absolute w-full` inside it will just match the parent\'s width.\nAh! `fixed` needs `max-w-md` because `fixed` binds to the viewport.\nBut `absolute` binds to the relative parent!\nSo if I change `fixed` to `absolute` everywhere, we don\'t need `max-w-md mx-auto left-0 right-0`, we just need `absolute w-full left-0 right-0` and it will automatically adapt to the parent container\'s width!\n\nLet\'s verify this hypothesis.\nIf I have:\n```tsx\n<div className="w-full max-w-4xl relative">\n  <div className="absolute bottom-0 w-full">...</div>\n</div>\n```\nThe absolute div will be exactly max-w-4xl wide!\nBut if it is `fixed bottom-0 w-full max-w-4xl mx-auto left-0 right-0`, it also works and stays at the bottom of the screen regardless of scroll.\nWait, `relative` container in `App.tsx` has `h-full overflow-y-auto`.\nIf we put `absolute bottom-0` inside it, it will be at the bottom of the SCROLLABLE content, not the bottom of the screen!\nAh! If the content is very long, `absolute bottom-0` will be pushed down.\nThat\'s why `fixed` was used for footers, to keep them always visible at the bottom of the screen.\n\nSo for `fixed`, to match the parent\'s width and position, what\'s the best way?\nWe can use a shared max-width class.\nLet\'s define a CSS variable or just replace `max-w-md` with `max-w-3xl` everywhere. Wait, 3xl is 768px.\nFor a PC layout, `max-w-4xl` (896px) or `max-w-5xl` (1024px) is good.\nIf I use `max-w-[480px] md:max-w-2xl lg:max-w-4xl xl:max-w-5xl` it will be responsive.\nLet\'s define a string constant in a separate file, say `src/lib/constants.ts`, and import it?\nOr simply do a search and replace. There are only 5 files.\n\nLet\'s just use `"w-full max-w-md md:max-w-2xl lg:max-w-4xl"` or similar.\nActually, if it\'s a detective game, a chat interface that is too wide looks bad. (Think of WeChat or WhatsApp Web on PC without sidebar—it looks weird if text stretches 1000px).\nIf we don\'t want a massive redesign, we can do a max-width of `max-w-2xl` (672px) or `max-w-3xl` (768px) on PC. It will look like a neat, readable column.\nWait, the user said "为什么还是像一个手机界面一样，不应该适配PC尺寸么" (Why does it still look like a mobile interface, shouldn\'t it adapt to PC sizes?).\nThis implies the user wants it to utilize the PC screen better. Just making the center column wider might not satisfy "adapting to PC size".\n\nIf we want to utilize PC screen, we should implement a multi-column layout on PC!\nWhat if we make the Navigation Menu always visible on the left side on PC?\nAnd maybe the Clue Board / Suspects visible on the right?\nBut that\'s a HUGE rewrite. All screens currently switch via `gameStage`.\nIf we have a left sidebar for Navigation, that\'s easy:\nIn `App.tsx`:\n```tsx\nconst App = () => {\n  const gameStage = useGameStore((state) => state.gameStage);\n\n  return (\n    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">\n      {/* PC Sidebar */}\n      <div className="hidden md:flex flex-col w-64 bg-panel border-r border-secondary/30 h-full">\n         <DesktopSidebar />\n      </div>\n\n      {/* Main Content */}\n      <div className="w-full max-w-md md:max-w-full md:flex-1 bg-[hsl(var(--background))] h-full relative shadow-2xl border-r border-[hsl(var(--secondary))/30] overflow-y-auto custom-scrollbar">\n         {/* Original screens */}\n      </div>\n    </div>\n  )\n}\n```\nIf we do this, the Main Content will stretch to fill the rest of the screen (e.g., 1000px wide).\nIs that okay for the chat interface?\nWe can constrain the chat bubbles to `max-w-[80%] md:max-w-2xl`.\nAnd the tools will be wider.\n\nLet\'s see what a PC-optimized layout could be with minimal disruption:\n1. `App.tsx`: `w-full max-w-md md:max-w-5xl`.\n2. Inside `App.tsx`, we have a Grid/Flex layout:\nOn mobile: just the main column.\nOn PC:\nLeft column (w-64): The Navigation items (same as drawer but fixed).\nCenter column (flex-1): The current active screen.\nRight column (w-80): AIToolBar (always visible when gameStage === \'investigation\').\n\nWait, AIToolbar uses states (activeTab, temp, topP, injectText, etc.) which are local to `AIToolBar` component. If we move it outside `InvestigationScreen`, we need to hoist those states or just render `AIToolBar` inside `InvestigationScreen` but positioned on the right!\n\nYes! In `InvestigationScreen.tsx`:\n```tsx\n<div className="flex flex-col md:flex-row h-screen relative">\n   {/* Chat Area */}\n   <div className="flex-1 flex flex-col h-full ...">\n       ...\n   </div>\n   {/* PC Toolbar Area */}\n   <div className="hidden md:block w-96 border-l border-secondary/30 h-full overflow-y-auto bg-background">\n      <AIToolBarStatic />\n   </div>\n</div>\n```\nThis is very doable and makes it truly "adapted for PC"!\n\nLet\'s sketch the changes:\n1. Change `App.tsx` container width:\n```tsx\n<div className="w-full max-w-md md:max-w-6xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">\n```\nNotice I removed `overflow-y-auto` from the main wrapper, because we want children to handle their own scrolling (they already do `min-h-screen`, wait, do they? Yes, they have `overflow-y-auto` or we can let them scroll).\n\nWait! If `App.tsx` is `flex`, we can add a Desktop Navigation Menu!\n```tsx\nimport DesktopNav from \'./components/DesktopNav\';\n\n// inside App.tsx\n<div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">\n  <div className="w-full max-w-md md:max-w-6xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">\n    \n    {/* Desktop Sidebar */}\n    <DesktopNav />\n\n    {/* Main Content Area */}\n    <div className="flex-1 relative overflow-y-auto custom-scrollbar h-full">\n      <NavigationDrawer /> {/* Mobile only drawer */}\n      {gameStage === \'intro\' && <IntroScreen />}\n      ...\n    </div>\n  </div>\n</div>\n```\n\nLet\'s check `NavigationDrawer.tsx`. It uses `fixed top-4 w-full max-w-md mx-auto ...`.\nIf we change `max-w-md` to `max-w-md md:hidden` on its toggle button, the hamburger menu will only appear on mobile!\nAnd for Desktop, `DesktopNav` will be a nice sidebar.\n\nLet\'s check `fixed` elements in other screens:\n- `ConclusionScreen`:\n```tsx\n<div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">\n  <div className="w-full max-w-md pointer-events-auto p-4 bg-background ...">\n```\nIf we change this to `absolute bottom-0 left-0 right-0`, it will bind to the `relative` parent (the Main Content Area in `App.tsx`).\nWait, if the Main Content Area has `overflow-y-auto`, `absolute bottom-0` goes to the bottom of the scroll content, NOT the visible viewport.\nIf we want it to stay at the viewport bottom, we can use `sticky bottom-0` inside the scroll container!\nYes, `sticky bottom-0` is perfect for keeping a footer at the bottom of a scrolling container.\nOr, make the screen itself a flex column that fills `h-full` and doesn\'t scroll the body, but has a scrollable middle section.\nLet\'s see how `ConclusionScreen` is structured:\n```tsx\n<motion.div className="flex flex-col min-h-screen relative pb-24">\n  ... content ...\n  <div className="fixed bottom-0 left-0 right-0 ..."> ... </div>\n</motion.div>\n```\nIf `ConclusionScreen` is rendered inside a `h-full overflow-y-auto` parent, `min-h-screen` will make it at least as tall as the screen.\nInstead of `fixed`, we can just put the footer normally at the end! Or use `sticky bottom-0`.\n\nLet\'s analyze `SuspectsScreen.tsx`.', action=<ActionType.THINK: 'think'>)
+</action>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/DesktopSidebar.tsx]
+Thought: 
+Command: create
+Created File with Text:
+```
+import { useGameStore } from '../store/gameStore';
+import { Globe, Users, FileText, Target, FileSearch, Home } from 'lucide-react';
+import { t } from '../lib/i18n';
+import { cn } from '../lib/utils';
+
+export default function DesktopSidebar() {
+  const lang = useGameStore(state => state.lang);
+  const setLanguage = useGameStore(state => state.setLanguage);
+  const gameStage = useGameStore(state => state.gameStage);
+  const setGameStage = useGameStore(state => state.setGameStage);
+  const quitToHome = useGameStore(state => state.quitToHome);
+  
+  const texts = t[lang];
+
+  if (gameStage === 'intro' || gameStage === 'history') return null;
+
+  const navItems = [
+    { id: 'background', label: texts.nav_bg, icon: FileSearch },
+    { id: 'suspects', label: texts.nav_suspects, icon: Users },
+    { id: 'clue_board', label: texts.nav_clues, icon: FileText },
+    { id: 'accusation', label: texts.nav_accusation, icon: Target },
+  ];
+
+  return (
+    <div className="hidden md:flex w-64 bg-panel border-r border-secondary/30 flex-col h-full shrink-0">
+      <div className="p-6 border-b border-secondary/30">
+        <h2 className="font-bold text-primary text-lg tracking-wider">Unmasking AI's Lies</h2>
+      </div>
+
+      <div className="flex-1 overflow-y-auto py-4 space-y-2 px-3">
+        {navItems.map((item) => {
+          const isActive = gameStage === item.id || (item.id === 'suspects' && gameStage === 'investigation');
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setGameStage(item.id as any)}
+              className={cn(
+                "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-left",
+                isActive 
+                  ? "bg-primary/20 text-primary font-bold border border-primary/30" 
+                  : "text-secondary hover:bg-secondary/10 hover:text-[hsl(var(--foreground))]"
+              )}
+            >
+              <Icon className="w-5 h-5 shrink-0" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="p-4 border-t border-secondary/30 space-y-3">
+        <button
+          onClick={quitToHome}
+          className="w-full flex items-center justify-center gap-2 py-2.5 bg-danger/10 border border-danger/50 text-danger rounded-lg hover:bg-danger/20 transition-colors text-sm font-bold"
+        >
+          <Home className="w-4 h-4" />
+          {lang === 'zh' ? '退出当前案件' : 'Quit Case'}
+        </button>
+        <button
+          onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
+          className="w-full flex items-center justify-center gap-2 py-2.5 bg-background border border-secondary/50 rounded-lg hover:bg-secondary/20 transition-colors text-sm text-[hsl(var(--foreground))]"
+        >
+          <Globe className="w-4 h-4" />
+          {lang === 'zh' ? 'English' : '中文'}
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+</action>
+<observation>
+File created successfully at: /workspace/app-bnmxw13s9p8h/src/components/DesktopSidebar.tsx
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/App.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[1, 20], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/App.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/App.tsx:
+     1 import { useGameStore } from './store/gameStore';
+     2 import IntroScreen from './components/IntroScreen';
+     3 import BackgroundScreen from './components/BackgroundScreen';
+     4 import SuspectsScreen from './components/SuspectsScreen';
+     5 import InvestigationScreen from './components/InvestigationScreen';
+     6 import ClueBoardScreen from './components/ClueBoardScreen';
+     7 import AccusationScreen from './components/AccusationScreen';
+     8 import ConclusionScreen from './components/ConclusionScreen';
+     9 import NavigationDrawer from './components/NavigationDrawer';
+    10 import HistoryScreen from './components/HistoryScreen';
+    11 
+    12 const App = () => {
+    13   const gameStage = useGameStore((state) => state.gameStage);
+    14 
+    15   return (
+    16     <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+    17       <div className="w-full max-w-md bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] overflow-y-auto custom-scrollbar">
+    18         <NavigationDrawer />
+    19         {gameStage === 'intro' && <IntroScreen />}
+    20         {gameStage === 'history' && <HistoryScreen />}
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/App.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+import { useGameStore } from './store/gameStore';
+import IntroScreen from './components/IntroScreen';
+import BackgroundScreen from './components/BackgroundScreen';
+import SuspectsScreen from './components/SuspectsScreen';
+import InvestigationScreen from './components/InvestigationScreen';
+import ClueBoardScreen from './components/ClueBoardScreen';
+import AccusationScreen from './components/AccusationScreen';
+import ConclusionScreen from './components/ConclusionScreen';
+import NavigationDrawer from './components/NavigationDrawer';
+import HistoryScreen from './components/HistoryScreen';
+
+const App = () => {
+  const gameStage = useGameStore((state) => state.gameStage);
+
+  return (
+    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+      <div className="w-full max-w-md bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] overflow-y-auto custom-scrollbar">
+        <NavigationDrawer />
+        {gameStage === 'intro' && <IntroScreen />}
+        {gameStage === 'history' && <HistoryScreen />}
+        {gameStage === 'background' && <BackgroundScreen />}
+        {gameStage === 'suspects' && <SuspectsScreen />}
+        {gameStage === 'investigation' && <InvestigationScreen />}
+        {gameStage === 'clue_board' && <ClueBoardScreen />}
+        {gameStage === 'accusation' && <AccusationScreen />}
+        {gameStage === 'conclusion' && <ConclusionScreen />}
+      </div>
+    </div>
+  );
+};
+```
+New String: ```
+import { useGameStore } from './store/gameStore';
+import IntroScreen from './components/IntroScreen';
+import BackgroundScreen from './components/BackgroundScreen';
+import SuspectsScreen from './components/SuspectsScreen';
+import InvestigationScreen from './components/InvestigationScreen';
+import ClueBoardScreen from './components/ClueBoardScreen';
+import AccusationScreen from './components/AccusationScreen';
+import ConclusionScreen from './components/ConclusionScreen';
+import NavigationDrawer from './components/NavigationDrawer';
+import HistoryScreen from './components/HistoryScreen';
+import DesktopSidebar from './components/DesktopSidebar';
+
+const App = () => {
+  const gameStage = useGameStore((state) => state.gameStage);
+
+  return (
+    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+      <div className="w-full md:max-w-4xl lg:max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">
+        <DesktopSidebar />
+        <div className="flex-1 relative overflow-y-auto custom-scrollbar h-full flex flex-col">
+          <NavigationDrawer />
+          {gameStage === 'intro' && <IntroScreen />}
+          {gameStage === 'history' && <HistoryScreen />}
+          {gameStage === 'background' && <BackgroundScreen />}
+          {gameStage === 'suspects' && <SuspectsScreen />}
+          {gameStage === 'investigation' && <InvestigationScreen />}
+          {gameStage === 'clue_board' && <ClueBoardScreen />}
+          {gameStage === 'accusation' && <AccusationScreen />}
+          {gameStage === 'conclusion' && <ConclusionScreen />}
+        </div>
+      </div>
+    </div>
+  );
+};
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/App.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought="Now `App.tsx` has the new layout!\nLet's modify `NavigationDrawer.tsx` to hide on `md`!", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[30, 45], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx:
+    30   ];
+    31 
+    32   return (
+    33     <>
+    34       <div className="fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
+    35         <button 
+    36           onClick={() => setIsOpen(true)}
+    37           className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
+    38         >
+    39           <Menu className="w-5 h-5 text-primary" />
+    40         </button>
+    41       </div>
+    42 
+    43       <AnimatePresence>
+    44         {isOpen && (
+    45           <div className="fixed inset-0 z-50 flex justify-center pointer-events-none">
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+    <>
+      <div className="fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
+        <button 
+          onClick={() => setIsOpen(true)}
+          className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
+        >
+          <Menu className="w-5 h-5 text-primary" />
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <div className="fixed inset-0 z-50 flex justify-center pointer-events-none">
+```
+New String: ```
+    <>
+      <div className="absolute top-4 w-full left-0 right-0 z-40 pointer-events-none flex justify-end px-4 md:hidden">
+        <button 
+          onClick={() => setIsOpen(true)}
+          className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
+        >
+          <Menu className="w-5 h-5 text-primary" />
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <div className="absolute inset-0 z-50 flex justify-center pointer-events-none md:hidden">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought='Let\'s also change the absolute drawer width inside `NavigationDrawer` to `w-full max-w-md` but it\'s already bounded if we just use absolute. Wait, `NavigationDrawer` has `w-full max-w-md` which is fine for the drawer overlay wrapper.\n\nLet\'s modify `fixed` bottom footers to `absolute` so they bind to the main container.\nBut wait! If the container `flex-1 overflow-y-auto` has scrollable content, `absolute bottom-0` inside it goes to the bottom of the *entire scrollable content*, not the viewport.\nIf we want the footer to be always visible at the bottom of the viewport while the content above it scrolls, the standard flex layout is:\n```tsx\n<div className="flex flex-col h-full w-full relative">\n   <div className="flex-1 overflow-y-auto">\n      {/* Scrollable content */}\n   </div>\n   <div className="p-4 bg-background border-t">\n      {/* Footer stays at bottom */}\n   </div>\n</div>\n```\nAre the screens built like this?\nLet\'s check `SuspectsScreen.tsx`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[10, 35], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx:
+    10   const suspects = Object.values(suspectsObj);
+    11   const setCurrentSuspectId = useGameStore(state => state.setCurrentSuspectId);
+    12   const lang = useGameStore(state => state.lang);
+    13   const texts = t[lang];
+    14 
+    15   const handleSuspectClick = (id: string) => {
+    16     setCurrentSuspectId(id);
+    17     setGameStage('investigation');
+    18   };
+    19 
+    20   return (
+    21     <motion.div 
+    22       initial={{ opacity: 0, x: 20 }}
+    23       animate={{ opacity: 1, x: 0 }}
+    24       className="flex flex-col min-h-screen pb-24 relative"
+    25     >
+    26       <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+    27         <button onClick={() => setGameStage('background')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+    28           <ChevronLeft className="w-6 h-6 text-primary" />
+    29         </button>
+    30         <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.suspects_title}</h2>
+    31       </div>
+    32       
+    33       <div className="space-y-4 p-6">
+    34         {suspects.map((suspect, index) => (
+    35           <motion.div
+
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[65, 85], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx:
+    65             
+    66             <ChevronRight className="w-5 h-5 text-secondary shrink-0" />
+    67           </motion.div>
+    68         ))}
+    69       </div>
+    70 
+    71       <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
+    72         <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
+    73           <button
+    74             onClick={() => setGameStage('clue_board')}
+    75             className="flex-1 py-3 bg-panel border border-secondary/50 text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20 transition-colors"
+    76           >
+    77             <FileText className="w-4 h-4" />
+    78             {texts.nav_clues}
+    79           </button>
+    80           <button
+    81             onClick={() => setGameStage('accusation')}
+    82             className="flex-1 py-3 bg-danger/20 border border-danger text-danger rounded flex items-center justify-center gap-2 active:bg-danger/30 transition-colors"
+    83           >
+    84             <Target className="w-4 h-4" />
+    85             {texts.acc_title}
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+    <motion.div 
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      className="flex flex-col min-h-screen pb-24 relative"
+    >
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+        <button onClick={() => setGameStage('background')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+          <ChevronLeft className="w-6 h-6 text-primary" />
+        </button>
+        <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.suspects_title}</h2>
+      </div>
+      
+      <div className="space-y-4 p-6">
+```
+New String: ```
+    <motion.div 
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      className="flex flex-col h-full relative"
+    >
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">
+        <button onClick={() => setGameStage('background')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+          <ChevronLeft className="w-6 h-6 text-primary" />
+        </button>
+        <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.suspects_title}</h2>
+      </div>
+      
+      <div className="space-y-4 p-6 flex-1 overflow-y-auto custom-scrollbar">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx has been edited.
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+      </div>
+
+      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
+        <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
+          <button
+            onClick={() => setGameStage('clue_board')}
+            className="flex-1 py-3 bg-panel border border-secondary/50 text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20 transition-colors"
+          >
+            <FileText className="w-4 h-4" />
+            {texts.nav_clues}
+          </button>
+          <button
+            onClick={() => setGameStage('accusation')}
+            className="flex-1 py-3 bg-danger/20 border border-danger text-danger rounded flex items-center justify-center gap-2 active:bg-danger/30 transition-colors"
+          >
+            <Target className="w-4 h-4" />
+            {texts.acc_title}
+          </button>
+        </div>
+      </div>
+    </motion.div>
+```
+New String: ```
+      </div>
+
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+        <button
+          onClick={() => setGameStage('clue_board')}
+          className="flex-1 py-3 bg-panel border border-secondary/50 text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20 transition-colors"
+        >
+          <FileText className="w-4 h-4" />
+          {texts.nav_clues}
+        </button>
+        <button
+          onClick={() => setGameStage('accusation')}
+          className="flex-1 py-3 bg-danger/20 border border-danger text-danger rounded flex items-center justify-center gap-2 active:bg-danger/30 transition-colors"
+        >
+          <Target className="w-4 h-4" />
+          {texts.acc_title}
+        </button>
+      </div>
+    </motion.div>
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[15, 35], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx:
+    15 
+    16   if (won === null || !caseInfo) return null;
+    17 
+    18   const killer = suspects[caseInfo.trueKillerId];
+    19 
+    20   return (
+    21     <motion.div 
+    22       initial={{ opacity: 0 }}
+    23       animate={{ opacity: 1 }}
+    24       className="flex flex-col min-h-screen p-6 pt-12 pb-32"
+    25     >
+    26       <div className="flex flex-col items-center text-center mb-8">
+    27         <motion.div
+    28           initial={{ scale: 0 }}
+    29           animate={{ scale: 1 }}
+    30           transition={{ type: "spring", damping: 12 }}
+    31           className={cn(
+    32             "w-20 h-20 rounded-full flex items-center justify-center mb-4",
+    33             won ? "bg-green-500/20 text-green-500" : "bg-danger/20 text-danger"
+    34           )}
+    35         >
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col min-h-screen p-6 pt-12 pb-32"
+    >
+      <div className="flex flex-col items-center text-center mb-8">
+```
+New String: ```
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col h-full relative"
+    >
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">
+        <div className="flex flex-col items-center text-center mb-8">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[75, 100], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx:
+    75           </div>
+    76         </div>
+    77       </div>
+    78 
+    79       <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
+    80         <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
+    81           <button
+    82             onClick={() => currentCaseId && startCase(currentCaseId)}
+    83             className="flex-1 py-3 bg-panel border border-secondary text-secondary-foreground rounded flex items-center justify-center gap-2 active:bg-secondary/20 text-[hsl(var(--foreground))]"
+    84           >
+    85             <RotateCcw className="w-4 h-4" />
+    86             {lang === 'zh' ? '重开此案' : 'Replay'}
+    87           </button>
+    88           <button
+    89             onClick={() => startCase()}
+    90             className="flex-1 py-3 bg-primary/20 border border-primary text-primary rounded flex items-center justify-center gap-2 active:bg-primary/30 font-bold"
+    91           >
+    92             <RefreshCw className="w-4 h-4" />
+    93             {texts.con_restart}
+    94           </button>
+    95         </div>
+    96       </div>
+    97     </motion.div>
+    98   );
+    99 }
+   100 
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+        </div>
+      </div>
+
+      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
+        <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
+          <button
+            onClick={() => currentCaseId && startCase(currentCaseId)}
+            className="flex-1 py-3 bg-panel border border-secondary text-secondary-foreground rounded flex items-center justify-center gap-2 active:bg-secondary/20 text-[hsl(var(--foreground))]"
+          >
+            <RotateCcw className="w-4 h-4" />
+            {lang === 'zh' ? '重开此案' : 'Replay'}
+          </button>
+          <button
+            onClick={() => startCase()}
+            className="flex-1 py-3 bg-primary/20 border border-primary text-primary rounded flex items-center justify-center gap-2 active:bg-primary/30 font-bold"
+          >
+            <RefreshCw className="w-4 h-4" />
+            {texts.con_restart}
+          </button>
+        </div>
+      </div>
+    </motion.div>
+```
+New String: ```
+        </div>
+      </div>
+
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+        <button
+          onClick={() => currentCaseId && startCase(currentCaseId)}
+          className="flex-1 py-3 bg-panel border border-secondary text-secondary-foreground rounded flex items-center justify-center gap-2 active:bg-secondary/20 text-[hsl(var(--foreground))]"
+        >
+          <RotateCcw className="w-4 h-4" />
+          {lang === 'zh' ? '重开此案' : 'Replay'}
+        </button>
+        <button
+          onClick={() => startCase()}
+          className="flex-1 py-3 bg-primary/20 border border-primary text-primary rounded flex items-center justify-center gap-2 active:bg-primary/30 font-bold"
+        >
+          <RefreshCw className="w-4 h-4" />
+          {texts.con_restart}
+        </button>
+      </div>
+    </motion.div>
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[15, 35], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx:
+    15   const emptyText = lang === 'zh' ? '暂无历史案件。快去侦破你的第一个案件吧！' : 'No history yet. Go solve your first case!';
+    16 
+    17   return (
+    18     <div className="flex flex-col min-h-screen relative">
+    19       <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+    20         <button onClick={() => setGameStage('intro')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+    21           <ChevronLeft className="w-6 h-6 text-primary" />
+    22         </button>
+    23         <h2 className="font-bold text-primary flex-1 text-center pr-8">{title}</h2>
+    24       </div>
+    25 
+    26       <div className="flex-1 p-4 space-y-4">
+    27         {history.length === 0 ? (
+    28           <div className="text-center text-secondary py-12 px-4 leading-relaxed">
+    29             {emptyText}
+    30           </div>
+    31         ) : (
+    32           history.map((record) => (
+    33             <motion.div
+    34               initial={{ opacity: 0, y: 10 }}
+    35               animate={{ opacity: 1, y: 0 }}
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+  return (
+    <div className="flex flex-col min-h-screen relative">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+        <button onClick={() => setGameStage('intro')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+          <ChevronLeft className="w-6 h-6 text-primary" />
+        </button>
+        <h2 className="font-bold text-primary flex-1 text-center pr-8">{title}</h2>
+      </div>
+
+      <div className="flex-1 p-4 space-y-4">
+```
+New String: ```
+  return (
+    <div className="flex flex-col h-full relative">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">
+        <button onClick={() => setGameStage('intro')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+          <ChevronLeft className="w-6 h-6 text-primary" />
+        </button>
+        <h2 className="font-bold text-primary flex-1 text-center pr-8">{title}</h2>
+      </div>
+
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[15, 40], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx:
+    15     <motion.div 
+    16       initial={{ opacity: 0, y: 50 }}
+    17       animate={{ opacity: 1, y: 0 }}
+    18       className="flex flex-col min-h-screen p-6 pt-16"
+    19     >
+    20       <h2 className="text-2xl font-bold text-primary mb-8 border-b border-secondary/50 pb-4">{texts.bg_title}</h2>
+    21       
+    22       <div className="space-y-6 flex-1">
+    23         <div className="bg-panel p-4 rounded border border-secondary/30 shadow-md">
+    24           <p className="text-sm leading-relaxed text-[hsl(var(--foreground))]">
+    25             {caseInfo.background[lang]}
+    26           </p>
+    27         </div>
+    28 
+    29         <div className="space-y-4">
+    30           <div className="flex items-center gap-3 p-3 bg-panel/50 rounded border border-secondary/20">
+    31             <Clock className="w-5 h-5 text-primary" />
+    32             <div className="flex-1">
+    33               <div className="text-xs text-secondary">{texts.bg_time}</div>
+    34               <div className="text-sm">{caseInfo.time[lang]}</div>
+    35             </div>
+    36           </div>
+    37           
+    38           <div className="flex items-center gap-3 p-3 bg-panel/50 rounded border border-secondary/20">
+    39             <MapPin className="w-5 h-5 text-primary" />
+    40             <div className="flex-1">
+
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[55, 75], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx:
+    55 
+    56       <button
+    57         onClick={() => setGameStage('suspects')}
+    58         className="w-full py-3 mt-8 bg-primary/20 border border-primary text-primary rounded active:scale-95 transition-transform"
+    59       >
+    60         {texts.bg_btn}
+    61       </button>
+    62     </motion.div>
+    63   );
+    64 }
+    65 
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+    <motion.div 
+      initial={{ opacity: 0, y: 50 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex flex-col min-h-screen p-6 pt-16"
+    >
+      <h2 className="text-2xl font-bold text-primary mb-8 border-b border-secondary/50 pb-4">{texts.bg_title}</h2>
+      
+      <div className="space-y-6 flex-1">
+```
+New String: ```
+    <motion.div 
+      initial={{ opacity: 0, y: 50 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex flex-col h-full"
+    >
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">
+        <h2 className="text-2xl font-bold text-primary mb-8 border-b border-secondary/50 pb-4">{texts.bg_title}</h2>
+        
+        <div className="space-y-6">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx has been edited.
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+        </div>
+      </div>
+
+      <button
+        onClick={() => setGameStage('suspects')}
+        className="w-full py-3 mt-8 bg-primary/20 border border-primary text-primary rounded active:scale-95 transition-transform"
+      >
+        {texts.bg_btn}
+      </button>
+    </motion.div>
+```
+New String: ```
+        </div>
+      </div>
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+        <button
+          onClick={() => setGameStage('suspects')}
+          className="w-full py-3 bg-primary/20 border border-primary text-primary rounded active:scale-95 transition-transform font-bold tracking-wide"
+        >
+          {texts.bg_btn}
+        </button>
+      </div>
+    </motion.div>
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[15, 35], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx:
+    15       initial={{ opacity: 0 }}
+    16       animate={{ opacity: 1 }}
+    17       className="flex flex-col items-center justify-center min-h-screen p-6 text-center relative"
+    18     >
+    19       <div className="absolute top-4 w-full max-w-md mx-auto left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
+    20         <button
+    21           onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
+    22           className="pointer-events-auto px-4 py-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform flex items-center gap-2"
+    23         >
+    24           <Globe className="w-4 h-4 text-primary" />
+    25           <span className="text-sm font-bold text-primary">{lang === 'zh' ? 'English' : '中文'}</span>
+    26         </button>
+    27       </div>
+    28 
+    29       <motion.div
+    30         initial={{ y: 20, opacity: 0 }}
+    31         animate={{ y: 0, opacity: 1 }}
+    32         transition={{ delay: 0.2 }}
+    33         className="mb-8 mt-12"
+    34       >
+    35         <div className="w-24 h-24 mx-auto mb-6 rounded-full border border-primary flex items-center justify-center bg-primary/10 shadow-primary-glow">
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center min-h-screen p-6 text-center relative"
+    >
+      <div className="absolute top-4 w-full max-w-md mx-auto left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
+```
+New String: ```
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center h-full p-6 text-center relative overflow-y-auto"
+    >
+      <div className="absolute top-4 w-full left-0 right-0 flex justify-end px-4 z-50 pointer-events-none md:hidden">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[10, 35], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx:
+    10   const suspectsObj = useGameStore(state => state.suspects);
+    11   const suspects = Object.values(suspectsObj);
+    12   const makeAccusation = useGameStore(state => state.makeAccusation);
+    13   const lang = useGameStore(state => state.lang);
+    14   const texts = t[lang];
+    15 
+    16   const [selectedId, setSelectedId] = useState<string | null>(null);
+    17   const [showConfirm, setShowConfirm] = useState(false);
+    18 
+    19   const handleConfirm = () => {
+    20     if (selectedId) {
+    21       makeAccusation(selectedId);
+    22     }
+    23   };
+    24 
+    25   return (
+    26     <div className="flex flex-col min-h-screen relative">
+    27       <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+    28         <button onClick={() => setGameStage('suspects')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+    29           <ChevronLeft className="w-6 h-6 text-primary" />
+    30         </button>
+    31         <h2 className="font-bold text-danger flex-1 text-center pr-8">{texts.acc_title}</h2>
+    32       </div>
+    33 
+    34       <div className="flex-1 p-4 space-y-4">
+    35         <p className="text-sm text-center text-[hsl(var(--foreground))/80] mb-6">{texts.acc_desc}</p>
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+  return (
+    <div className="flex flex-col min-h-screen relative">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+        <button onClick={() => setGameStage('suspects')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+          <ChevronLeft className="w-6 h-6 text-primary" />
+        </button>
+        <h2 className="font-bold text-danger flex-1 text-center pr-8">{texts.acc_title}</h2>
+      </div>
+
+      <div className="flex-1 p-4 space-y-4">
+        <p className="text-sm text-center text-[hsl(var(--foreground))/80] mb-6">{texts.acc_desc}</p>
+```
+New String: ```
+  return (
+    <div className="flex flex-col h-full relative">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">
+        <button onClick={() => setGameStage('suspects')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+          <ChevronLeft className="w-6 h-6 text-primary" />
+        </button>
+        <h2 className="font-bold text-danger flex-1 text-center pr-8">{texts.acc_title}</h2>
+      </div>
+
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
+        <p className="text-sm text-center text-[hsl(var(--foreground))/80] mb-6">{texts.acc_desc}</p>
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/ClueBoardScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[10, 35], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/ClueBoardScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/ClueBoardScreen.tsx:
+    10   const lang = useGameStore(state => state.lang);
+    11   const texts = t[lang];
+    12 
+    13   return (
+    14     <div className="flex flex-col min-h-screen">
+    15       <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+    16         <button onClick={() => setGameStage('suspects')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+    17           <ChevronLeft className="w-6 h-6 text-primary" />
+    18         </button>
+    19         <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.clue_title}</h2>
+    20       </div>
+    21 
+    22       <div className="flex-1 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+    23         {evidence.map((item, idx) => (
+    24           <motion.div
+    25             key={item.id}
+    26             initial={{ opacity: 0, scale: 0.9 }}
+    27             animate={{ opacity: 1, scale: 1 }}
+    28             transition={{ delay: idx * 0.1 }}
+    29             className="bg-panel border border-secondary/30 rounded p-4 flex flex-col gap-2 shadow-md"
+    30           >
+    31             <div className="flex items-center gap-2 text-primary border-b border-secondary/30 pb-2">
+    32               <FileText className="w-4 h-4" />
+    33               <span className="font-bold text-sm">{item.name[lang]}</span>
+    34             </div>
+    35             <p className="text-xs text-[hsl(var(--foreground))/70] mt-1">{item.description[lang]}</p>
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/ClueBoardScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+  return (
+    <div className="flex flex-col min-h-screen">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+        <button onClick={() => setGameStage('suspects')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+          <ChevronLeft className="w-6 h-6 text-primary" />
+        </button>
+        <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.clue_title}</h2>
+      </div>
+
+      <div className="flex-1 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+```
+New String: ```
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">
+        <button onClick={() => setGameStage('suspects')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+          <ChevronLeft className="w-6 h-6 text-primary" />
+        </button>
+        <h2 className="font-bold text-primary flex-1 text-center pr-8">{texts.clue_title}</h2>
+      </div>
+
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/ClueBoardScreen.tsx has been edited.
+
+</observation>

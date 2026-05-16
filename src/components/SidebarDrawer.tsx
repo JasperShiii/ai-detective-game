@@ -4,6 +4,7 @@ import { Globe, Users, FileText, Target, FileSearch, Home, ChevronRight, Chevron
 import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '../lib/i18n';
 import { cn } from '../lib/utils';
+import { CASES } from '../data/cases';
 
 export default function SidebarDrawer() {
   const [isOpen, setIsOpen] = useState(false);
@@ -12,8 +13,24 @@ export default function SidebarDrawer() {
   const gameStage = useGameStore(state => state.gameStage);
   const setGameStage = useGameStore(state => state.setGameStage);
   const quitToHome = useGameStore(state => state.quitToHome);
+  const evidenceStore = useGameStore(state => state.evidence);
+  const currentCaseId = useGameStore(state => state.currentCaseId);
   
   const texts = t[lang];
+
+  // Calculate progress
+  let totalEvidence = 0;
+  let unlockedEvidence = 0;
+  if (currentCaseId) {
+    const script = CASES.find(c => c.id === currentCaseId);
+    if (script) {
+      totalEvidence = script.evidence.length;
+      unlockedEvidence = script.evidence.filter(e => {
+        const ev = Object.values(evidenceStore).find(stored => stored.id === e.id);
+        return ev && !ev.isHidden;
+      }).length;
+    }
+  }
 
   // Auto-close on mobile when changing stage, but wait, if it's overlay, we can just auto-close always.
   const navigateTo = (stage: any) => {
@@ -82,7 +99,21 @@ export default function SidebarDrawer() {
               </button>
 
               <div className="p-6 border-b border-secondary/30 bg-background/50">
-                <h2 className="font-bold text-primary tracking-wider">Unmasking AI's Lies</h2>
+                <h2 className="font-bold text-primary tracking-wider mb-4">Unmasking AI's Lies</h2>
+                {currentCaseId && (
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs text-secondary">
+                      <span>{lang === 'zh' ? '线索收集进度' : 'Clues Collected'}</span>
+                      <span className="text-primary font-bold">{unlockedEvidence} / {totalEvidence}</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-secondary/20 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-primary transition-all duration-500 ease-out shadow-primary-glow"
+                        style={{ width: `${totalEvidence > 0 ? (unlockedEvidence / totalEvidence) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex-1 overflow-y-auto py-4 space-y-2 px-3">

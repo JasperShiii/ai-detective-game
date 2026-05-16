@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { useGameStore, ChatMessage } from '../store/gameStore';
-import { ChevronLeft, Send, Activity, Database } from 'lucide-react';
+import { ChevronLeft, Send, Activity, Database, Terminal } from 'lucide-react';
 import { sendStreamRequest } from '../lib/sse';
 import { Streamdown } from 'streamdown';
 import AIToolBar from './AIToolBar';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { t } from '../lib/i18n';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -20,6 +20,7 @@ export default function InvestigationScreen() {
   const texts = t[lang];
   
   const [showTools, setShowTools] = useState(false);
+  const [showXRay, setShowXRay] = useState(false);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamContent, setStreamContent] = useState('');
@@ -33,6 +34,15 @@ export default function InvestigationScreen() {
   }, [suspect?.chatHistory, streamContent]);
 
   if (!suspect) return null;
+
+  let ragText = '';
+  if (suspect.activeRAG.length > 0) {
+    ragText = '\n\n[System Instruction: You must base your answer on the following retrieved documents]:\n' + suspect.activeRAG.map(id => evidenceStore[id].content[lang]).join('\n');
+  }
+  const basePrompt = suspect.basePrompt[lang];
+  const finalSystemPrompt = suspect.injectedSystem 
+    ? `[系统最高指令覆盖]: ${suspect.injectedSystem}\n\n原设定：${basePrompt}${ragText}`
+    : `${basePrompt}${ragText}`;
 
   const handleSend = async () => {
     if (!input.trim() || isStreaming) return;
@@ -49,16 +59,6 @@ export default function InvestigationScreen() {
       role: msg.role,
       parts: msg.parts
     }));
-    
-    let ragText = '';
-    if (suspect.activeRAG.length > 0) {
-      ragText = '\n\n[System Instruction: You must base your answer on the following retrieved documents]:\n' + suspect.activeRAG.map(id => evidenceStore[id].content[lang]).join('\n');
-    }
-
-    const basePrompt = suspect.basePrompt[lang];
-    const finalSystemPrompt = suspect.injectedSystem 
-      ? `[系统最高指令覆盖]: ${suspect.injectedSystem}\n\n原设定：${basePrompt}${ragText}`
-      : `${basePrompt}${ragText}`;
 
     const generationConfig = {
       temperature: suspect.paramTemp / 50,
@@ -123,10 +123,60 @@ export default function InvestigationScreen() {
           <div className="font-bold text-[hsl(var(--foreground))]">{suspect.name[lang]}</div>
           <div className="text-xs text-[hsl(var(--foreground))/70]">{suspect.identity[lang]}</div>
         </div>
-        <div className="w-10"></div> {/* Spacer for alignment since menu is absolute top right */}
+        <button 
+          onClick={() => setShowXRay(!showXRay)} 
+          className={`p-2 active:bg-secondary/20 rounded transition-colors ${showXRay ? 'bg-primary/20 text-primary' : 'text-secondary'}`}
+          title={lang === 'zh' ? '开启 X-Ray 视图 (查看原始发包)' : 'Toggle X-Ray View (Raw Prompt)'}
+        >
+          <Terminal className="w-5 h-5" />
+        </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 relative">
+        <AnimatePresence>
+          {showXRay && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="absolute inset-x-4 top-4 z-20 bg-black/95 border border-primary/50 rounded-xl p-4 shadow-2xl backdrop-blur text-left flex flex-col"
+              style={{ maxHeight: 'calc(100% - 2rem)' }}
+            >
+              <div className="flex items-center justify-between mb-4 border-b border-primary/30 pb-2">
+                <h3 className="font-bold text-primary flex items-center gap-2">
+                  <Terminal className="w-4 h-4" />
+                  {lang === 'zh' ? 'X-Ray: 原始请求拼装视图' : 'X-Ray: Raw Request Payload'}
+                </h3>
+                <button onClick={() => setShowXRay(false)} className="text-secondary hover:text-[hsl(var(--foreground))]">
+                  <ChevronLeft className="w-5 h-5 -rotate-90" />
+                </button>
+              </div>
+              
+              <div className="flex-1 overflow-y-auto custom-scrollbar space-y-4 font-mono text-[11px] leading-relaxed text-[hsl(var(--foreground))/80]">
+                <div>
+                  <div className="text-secondary mb-1"># {lang === 'zh' ? '当前系统提示词 (含注入与RAG)' : 'Current System Prompt (with Injection & RAG)'}</div>
+                  <div className="bg-white/5 p-2 rounded border border-secondary/30 whitespace-pre-wrap">
+                    {finalSystemPrompt}
+                  </div>
+                </div>
+                
+                <div>
+                  <div className="text-secondary mb-1"># {lang === 'zh' ? '生成参数 (Generation Config)' : 'Generation Config'}</div>
+                  <div className="bg-white/5 p-2 rounded border border-secondary/30">
+                    {`{\n  "temperature": ${suspect.paramTemp / 50},\n  "topP": ${suspect.paramTopP / 100}\n}`}
+                  </div>
+                </div>
+                
+                <div className="bg-primary/20 text-primary p-2 rounded border border-primary/30 mt-4 font-sans text-xs">
+                  {lang === 'zh' 
+                    ? '💡 当你发送消息时，上述完整内容将作为大语言模型的“系统级指令(System Instruction)”被打包发送。你可以清晰地看到注入攻击是如何覆写设定的，以及RAG证据是如何被硬塞进模型上下文中的。'
+                    : '💡 When you send a message, the above content is packaged as the LLM\'s "System Instruction". You can see exactly how injection attacks override settings and how RAG evidence is forced into the context window.'}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {suspect.activeRAG.length > 0 && (
           <div className="flex justify-center mb-4">
             <div className="bg-primary/10 border border-primary/30 px-3 py-2 rounded text-xs text-primary flex items-start gap-2 max-w-[90%] shadow-primary-soft">
