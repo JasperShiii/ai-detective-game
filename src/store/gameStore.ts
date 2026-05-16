@@ -260,7 +260,7 @@ export const useGameStore = create<GameState>()(
       })
     }),
     {
-      name: 'ai-detective-storage-v9',
+      name: 'ai-detective-storage-v10',
       version: 1, // bump version to reset state for incompatible types
     }
   )

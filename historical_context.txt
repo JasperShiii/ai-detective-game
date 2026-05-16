@@ -1,1796 +1,4 @@
-eState(false);
-    10   const lang = useGameStore(state => state.lang);
-    11   const setLanguage = useGameStore(state => state.setLanguage);
-    12   const gameStage = useGameStore(state => state.gameStage);
-    13   const setGameStage = useGameStore(state => state.setGameStage);
-    14   
-    15   const texts = t[lang];
-    16 
-    17   if (gameStage === 'intro') return null;
-    18 
-    19   const navigateTo = (stage: any) => {
-    20     setGameStage(stage);
-    21     setIsOpen(false);
-    22   };
-    23 
-    24   const navItems = [
-    25     { id: 'background', label: texts.nav_bg, icon: FileSearch },
-    26     { id: 'suspects', label: texts.nav_suspects, icon: Users },
-    27     { id: 'clue_board', label: texts.nav_clues, icon: FileText },
-    28     { id: 'accusation', label: texts.nav_accusation, icon: Target },
-    29   ];
-    30 
-    31   return (
-    32     <>
-    33       <div className="fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
-    34         <button 
-    35           onClick={() => setIsOpen(true)}
-    36           className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
-    37         >
-    38           <Menu className="w-5 h-5 text-primary" />
-    39         </button>
-    40       </div>
-    41 
-    42       <AnimatePresence>
-    43         {isOpen && (
-    44           <div className="fixed inset-0 z-50 flex justify-center pointer-events-none">
-    45             <div className="w-full max-w-md h-full relative pointer-events-auto">
-    46               <motion.div
-    47                 initial={{ opacity: 0 }}
-    48                 animate={{ opacity: 1 }}
-    49                 exit={{ opacity: 0 }}
-    50                 onClick={() => setIsOpen(false)}
-    51                 className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-    52               />
-    53               <motion.div
-    54                 initial={{ x: '100%' }}
-    55                 animate={{ x: 0 }}
-    56                 exit={{ x: '100%' }}
-    57                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
-    58                 className="absolute top-0 right-0 bottom-0 w-64 bg-background border-l border-secondary/30 shadow-2xl flex flex-col"
-    59               >
-    60               <div className="flex items-center justify-between p-4 border-b border-secondary/30">
-    61                 <span className="font-bold text-primary">{texts.nav_menu}</span>
-    62                 <button onClick={() => setIsOpen(false)} className="p-1 active:bg-secondary/20 rounded-full">
-    63                   <X className="w-5 h-5 text-secondary-foreground" />
-    64                 </button>
-    65               </div>
-    66 
-    67               <div className="flex-1 py-4 flex flex-col gap-2 px-3">
-    68                 {navItems.map(item => {
-    69                   const Icon = item.icon;
-    70                   const isActive = gameStage === item.id || (gameStage === 'investigation' && item.id === 'suspects');
-    71                   return (
-    72                     <button
-    73                       key={item.id}
-    74                       onClick={() => navigateTo(item.id)}
-    75                       className={cn(
-    76                         "flex items-center gap-3 p-3 rounded-lg transition-colors text-left",
-    77                         isActive 
-    78                           ? "bg-primary/20 text-primary border border-primary/50" 
-    79                           : "text-[hsl(var(--foreground))] hover:bg-secondary/20 active:bg-secondary/30"
-    80                       )}
-    81                     >
-    82                       <Icon className="w-5 h-5" />
-    83                       <span>{item.label}</span>
-    84                     </button>
-    85                   );
-    86                 })}
-    87               </div>
-    88 
-    89               <div className="p-4 border-t border-secondary/30">
-    90                 <button
-    91                   onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
-    92                   className="w-full flex items-center justify-center gap-2 py-2 bg-panel border border-secondary/50 rounded hover:bg-secondary/20 transition-colors text-sm"
-    93                 >
-    94                   <Globe className="w-4 h-4" />
-    95                   {lang === 'zh' ? 'English' : '中文'}
-    96                 </button>
-    97               </div>
-    98               </motion.div>
-    99             </div>
-   100           </div>
-   101         )}
-   102       </AnimatePresence>
-   103     </>
-   104   );
-   105 }
-   106 
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx]
-Thought: 
-Command: str_replace
-Old String: ```
-import { useState } from 'react';
-import { useGameStore } from '../store/gameStore';
-import { Menu, X, Globe, Users, FileText, Target, FileSearch } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { t } from '../lib/i18n';
-import { cn } from '../lib/utils';
-
-export default function NavigationDrawer() {
-  const [isOpen, setIsOpen] = useState(false);
-  const lang = useGameStore(state => state.lang);
-  const setLanguage = useGameStore(state => state.setLanguage);
-  const gameStage = useGameStore(state => state.gameStage);
-  const setGameStage = useGameStore(state => state.setGameStage);
-  
-  const texts = t[lang];
-
-  if (gameStage === 'intro') return null;
-
-  const navigateTo = (stage: any) => {
-    setGameStage(stage);
-    setIsOpen(false);
-  };
-
-  const navItems = [
-    { id: 'background', label: texts.nav_bg, icon: FileSearch },
-    { id: 'suspects', label: texts.nav_suspects, icon: Users },
-    { id: 'clue_board', label: texts.nav_clues, icon: FileText },
-    { id: 'accusation', label: texts.nav_accusation, icon: Target },
-  ];
-
-  return (
-    <>
-      <div className="fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
-        <button 
-          onClick={() => setIsOpen(true)}
-          className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
-        >
-          <Menu className="w-5 h-5 text-primary" />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {isOpen && (
-          <div className="fixed inset-0 z-50 flex justify-center pointer-events-none">
-            <div className="w-full max-w-md h-full relative pointer-events-auto">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setIsOpen(false)}
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              />
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="absolute top-0 right-0 bottom-0 w-64 bg-background border-l border-secondary/30 shadow-2xl flex flex-col"
-              >
-              <div className="flex items-center justify-between p-4 border-b border-secondary/30">
-                <span className="font-bold text-primary">{texts.nav_menu}</span>
-                <button onClick={() => setIsOpen(false)} className="p-1 active:bg-secondary/20 rounded-full">
-                  <X className="w-5 h-5 text-secondary-foreground" />
-                </button>
-              </div>
-
-              <div className="flex-1 py-4 flex flex-col gap-2 px-3">
-                {navItems.map(item => {
-                  const Icon = item.icon;
-                  const isActive = gameStage === item.id || (gameStage === 'investigation' && item.id === 'suspects');
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => navigateTo(item.id)}
-                      className={cn(
-                        "flex items-center gap-3 p-3 rounded-lg transition-colors text-left",
-                        isActive 
-                          ? "bg-primary/20 text-primary border border-primary/50" 
-                          : "text-[hsl(var(--foreground))] hover:bg-secondary/20 active:bg-secondary/30"
-                      )}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="p-4 border-t border-secondary/30">
-                <button
-                  onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
-                  className="w-full flex items-center justify-center gap-2 py-2 bg-panel border border-secondary/50 rounded hover:bg-secondary/20 transition-colors text-sm"
-                >
-                  <Globe className="w-4 h-4" />
-                  {lang === 'zh' ? 'English' : '中文'}
-                </button>
-              </div>
-              </motion.div>
-            </div>
-          </div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
-```
-New String: ```
-import { useState } from 'react';
-import { useGameStore } from '../store/gameStore';
-import { Menu, X, Globe, Users, FileText, Target, FileSearch, Home } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { t } from '../lib/i18n';
-import { cn } from '../lib/utils';
-
-export default function NavigationDrawer() {
-  const [isOpen, setIsOpen] = useState(false);
-  const lang = useGameStore(state => state.lang);
-  const setLanguage = useGameStore(state => state.setLanguage);
-  const gameStage = useGameStore(state => state.gameStage);
-  const setGameStage = useGameStore(state => state.setGameStage);
-  const quitToHome = useGameStore(state => state.quitToHome);
-  
-  const texts = t[lang];
-
-  if (gameStage === 'intro' || gameStage === 'history') return null;
-
-  const navigateTo = (stage: any) => {
-    setGameStage(stage);
-    setIsOpen(false);
-  };
-
-  const navItems = [
-    { id: 'background', label: texts.nav_bg, icon: FileSearch },
-    { id: 'suspects', label: texts.nav_suspects, icon: Users },
-    { id: 'clue_board', label: texts.nav_clues, icon: FileText },
-    { id: 'accusation', label: texts.nav_accusation, icon: Target },
-  ];
-
-  return (
-    <>
-      <div className="fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
-        <button 
-          onClick={() => setIsOpen(true)}
-          className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
-        >
-          <Menu className="w-5 h-5 text-primary" />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {isOpen && (
-          <div className="fixed inset-0 z-50 flex justify-center pointer-events-none">
-            <div className="w-full max-w-md h-full relative pointer-events-auto">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setIsOpen(false)}
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              />
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="absolute top-0 right-0 bottom-0 w-64 bg-background border-l border-secondary/30 shadow-2xl flex flex-col"
-              >
-              <div className="flex items-center justify-between p-4 border-b border-secondary/30">
-                <span className="font-bold text-primary">{texts.nav_menu}</span>
-                <button onClick={() => setIsOpen(false)} className="p-1 active:bg-secondary/20 rounded-full">
-                  <X className="w-5 h-5 text-secondary-foreground" />
-                </button>
-              </div>
-
-              <div className="flex-1 py-4 flex flex-col gap-2 px-3">
-                {navItems.map(item => {
-                  const Icon = item.icon;
-                  const isActive = gameStage === item.id || (gameStage === 'investigation' && item.id === 'suspects');
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => navigateTo(item.id)}
-                      className={cn(
-                        "flex items-center gap-3 p-3 rounded-lg transition-colors text-left",
-                        isActive 
-                          ? "bg-primary/20 text-primary border border-primary/50" 
-                          : "text-[hsl(var(--foreground))] hover:bg-secondary/20 active:bg-secondary/30"
-                      )}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="p-4 border-t border-secondary/30 space-y-3">
-                <button
-                  onClick={() => {
-                    setIsOpen(false);
-                    quitToHome();
-                  }}
-                  className="w-full flex items-center justify-center gap-2 py-2 bg-danger/10 border border-danger/50 text-danger rounded hover:bg-danger/20 transition-colors text-sm font-bold"
-                >
-                  <Home className="w-4 h-4" />
-                  {lang === 'zh' ? '退出当前案件' : 'Quit Case'}
-                </button>
-                <button
-                  onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
-                  className="w-full flex items-center justify-center gap-2 py-2 bg-panel border border-secondary/50 rounded hover:bg-secondary/20 transition-colors text-sm text-[hsl(var(--foreground))]"
-                >
-                  <Globe className="w-4 h-4" />
-                  {lang === 'zh' ? 'English' : '中文'}
-                </button>
-              </div>
-              </motion.div>
-            </div>
-          </div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx]
-Thought: 
-Command: create
-Created File with Text:
-```
-import { useGameStore } from '../store/gameStore';
-import { motion } from 'framer-motion';
-import { ChevronLeft, CheckCircle, XCircle, RotateCcw } from 'lucide-react';
-import { t } from '../lib/i18n';
-import { cn } from '../lib/utils';
-
-export default function HistoryScreen() {
-  const setGameStage = useGameStore(state => state.setGameStage);
-  const history = useGameStore(state => state.history);
-  const startCase = useGameStore(state => state.startCase);
-  const lang = useGameStore(state => state.lang);
-
-  const title = lang === 'zh' ? '历史案件记录' : 'Case History';
-  const emptyText = lang === 'zh' ? '暂无历史案件。快去侦破你的第一个案件吧！' : 'No history yet. Go solve your first case!';
-
-  return (
-    <div className="flex flex-col min-h-screen relative">
-      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
-        <button onClick={() => setGameStage('intro')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
-          <ChevronLeft className="w-6 h-6 text-primary" />
-        </button>
-        <h2 className="font-bold text-primary flex-1 text-center pr-8">{title}</h2>
-      </div>
-
-      <div className="flex-1 p-4 space-y-4">
-        {history.length === 0 ? (
-          <div className="text-center text-secondary py-12 px-4 leading-relaxed">
-            {emptyText}
-          </div>
-        ) : (
-          history.map((record) => (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              key={record.playId}
-              className="bg-panel border border-secondary/30 rounded-lg p-4 shadow-sm"
-            >
-              <div className="flex items-center justify-between border-b border-secondary/20 pb-3 mb-3">
-                <h3 className="font-bold text-[hsl(var(--foreground))] line-clamp-1 flex-1 pr-2">
-                  {record.caseName[lang]}
-                </h3>
-                <div className={cn("flex items-center gap-1 text-sm font-bold shrink-0", record.won ? "text-green-500" : "text-danger")}>
-                  {record.won ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                  {record.won ? (lang === 'zh' ? '破案成功' : 'Solved') : (lang === 'zh' ? '指认失败' : 'Failed')}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-secondary">
-                  {new Date(record.date).toLocaleString()}
-                </span>
-                
-                <button
-                  onClick={() => startCase(record.caseId)}
-                  className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/30 rounded text-xs flex items-center gap-1 hover:bg-primary/20 transition-colors active:scale-95"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  {lang === 'zh' ? '重开此案' : 'Replay'}
-                </button>
-              </div>
-            </motion.div>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
-```
-
-</action>
-<observation>
-File created successfully at: /workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/App.tsx]
-Thought: 
-Command: str_replace
-Old String: ```
-import ConclusionScreen from './components/ConclusionScreen';
-import NavigationDrawer from './components/NavigationDrawer';
-
-const App = () => {
-  const gameStage = useGameStore((state) => state.gameStage);
-
-  return (
-    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
-      <div className="w-full max-w-md bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] overflow-y-auto custom-scrollbar">
-        <NavigationDrawer />
-        {gameStage === 'intro' && <IntroScreen />}
-        {gameStage === 'background' && <BackgroundScreen />}
-```
-New String: ```
-import ConclusionScreen from './components/ConclusionScreen';
-import NavigationDrawer from './components/NavigationDrawer';
-import HistoryScreen from './components/HistoryScreen';
-
-const App = () => {
-  const gameStage = useGameStore((state) => state.gameStage);
-
-  return (
-    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
-      <div className="w-full max-w-md bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] overflow-y-auto custom-scrollbar">
-        <NavigationDrawer />
-        {gameStage === 'intro' && <IntroScreen />}
-        {gameStage === 'history' && <HistoryScreen />}
-        {gameStage === 'background' && <BackgroundScreen />}
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/App.tsx has been edited.
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=None, user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx:
-     1 import { useGameStore } from '../store/gameStore';
-     2 import { motion } from 'framer-motion';
-     3 import { CheckCircle, XCircle, RefreshCw } from 'lucide-react';
-     4 import { cn } from '../lib/utils';
-     5 import { t } from '../lib/i18n';
-     6 
-     7 export default function ConclusionScreen() {
-     8   const won = useGameStore(state => state.won);
-     9   const initGame = useGameStore(state => state.initGame);
-    10   const caseInfo = useGameStore(state => state.caseInfo);
-    11   const suspects = useGameStore(state => state.suspects);
-    12   const lang = useGameStore(state => state.lang);
-    13   const texts = t[lang];
-    14 
-    15   if (won === null || !caseInfo) return null;
-    16 
-    17   const killer = suspects[caseInfo.trueKillerId];
-    18 
-    19   return (
-    20     <motion.div 
-    21       initial={{ opacity: 0 }}
-    22       animate={{ opacity: 1 }}
-    23       className="flex flex-col min-h-screen p-6 pt-12 pb-24"
-    24     >
-    25       <div className="flex flex-col items-center text-center mb-8">
-    26         <motion.div
-    27           initial={{ scale: 0 }}
-    28           animate={{ scale: 1 }}
-    29           transition={{ type: "spring", damping: 12 }}
-    30           className={cn(
-    31             "w-20 h-20 rounded-full flex items-center justify-center mb-4",
-    32             won ? "bg-green-500/20 text-green-500" : "bg-danger/20 text-danger"
-    33           )}
-    34         >
-    35           {won ? <CheckCircle className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
-    36         </motion.div>
-    37         <h2 className={cn("text-3xl font-bold", won ? "text-green-500" : "text-danger")}>
-    38           {won ? texts.con_win_title : texts.con_lose_title}
-    39         </h2>
-    40         <p className="mt-2 text-[hsl(var(--foreground))/80]">
-    41           {won ? texts.con_win_desc : texts.con_lose_desc}
-    42         </p>
-    43       </div>
-    44 
-    45       <div className="bg-panel rounded border border-secondary/30 p-5 mb-8 shadow-md">
-    46         <h3 className="text-primary font-bold mb-3 border-b border-secondary/50 pb-2">{texts.con_truth}</h3>
-    47         <p className="text-sm leading-relaxed">
-    48           {texts.con_truth_desc
-    49             .replace('{name}', killer?.name[lang])
-    50             .replace('{identity}', killer?.identity[lang])}
-    51         </p>
-    52       </div>
-    53 
-    54       <div className="bg-primary/10 rounded border border-primary/30 p-5 mb-8">
-    55         <h3 className="text-primary font-bold mb-3 border-b border-primary/30 pb-2">{texts.con_ai_summary}</h3>
-    56         <div className="space-y-4 text-sm leading-relaxed">
-    57           <div>
-    58             <strong className="text-primary">{texts.con_ai_1_title}</strong>
-    59             <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_1_desc}</p>
-    60           </div>
-    61           <div>
-    62             <strong className="text-primary">{texts.con_ai_2_title}</strong>
-    63             <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_2_desc}</p>
-    64           </div>
-    65           <div>
-    66             <strong className="text-primary">{texts.con_ai_3_title}</strong>
-    67             <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_3_desc}</p>
-    68           </div>
-    69           <div>
-    70             <strong className="text-primary">{texts.con_ai_4_title}</strong>
-    71             <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_4_desc}</p>
-    72           </div>
-    73         </div>
-    74       </div>
-    75 
-    76       <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
-    77         <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex justify-center">
-    78           <button
-    79             onClick={initGame}
-    80             className="w-full py-3 bg-panel border border-secondary text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20"
-    81           >
-    82             <RefreshCw className="w-5 h-5" />
-    83             {texts.con_restart}
-    84           </button>
-    85         </div>
-    86       </div>
-    87     </motion.div>
-    88   );
-    89 }
-    90 
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx]
-Thought: 
-Command: str_replace
-Old String: ```
-import { useGameStore } from '../store/gameStore';
-import { motion } from 'framer-motion';
-import { CheckCircle, XCircle, RefreshCw } from 'lucide-react';
-import { cn } from '../lib/utils';
-import { t } from '../lib/i18n';
-
-export default function ConclusionScreen() {
-  const won = useGameStore(state => state.won);
-  const initGame = useGameStore(state => state.initGame);
-  const caseInfo = useGameStore(state => state.caseInfo);
-  const suspects = useGameStore(state => state.suspects);
-  const lang = useGameStore(state => state.lang);
-  const texts = t[lang];
-
-  if (won === null || !caseInfo) return null;
-
-  const killer = suspects[caseInfo.trueKillerId];
-
-  return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen p-6 pt-12 pb-24"
-    >
-      <div className="flex flex-col items-center text-center mb-8">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", damping: 12 }}
-          className={cn(
-            "w-20 h-20 rounded-full flex items-center justify-center mb-4",
-            won ? "bg-green-500/20 text-green-500" : "bg-danger/20 text-danger"
-          )}
-        >
-          {won ? <CheckCircle className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
-        </motion.div>
-        <h2 className={cn("text-3xl font-bold", won ? "text-green-500" : "text-danger")}>
-          {won ? texts.con_win_title : texts.con_lose_title}
-        </h2>
-        <p className="mt-2 text-[hsl(var(--foreground))/80]">
-          {won ? texts.con_win_desc : texts.con_lose_desc}
-        </p>
-      </div>
-
-      <div className="bg-panel rounded border border-secondary/30 p-5 mb-8 shadow-md">
-        <h3 className="text-primary font-bold mb-3 border-b border-secondary/50 pb-2">{texts.con_truth}</h3>
-        <p className="text-sm leading-relaxed">
-          {texts.con_truth_desc
-            .replace('{name}', killer?.name[lang])
-            .replace('{identity}', killer?.identity[lang])}
-        </p>
-      </div>
-
-      <div className="bg-primary/10 rounded border border-primary/30 p-5 mb-8">
-        <h3 className="text-primary font-bold mb-3 border-b border-primary/30 pb-2">{texts.con_ai_summary}</h3>
-        <div className="space-y-4 text-sm leading-relaxed">
-          <div>
-            <strong className="text-primary">{texts.con_ai_1_title}</strong>
-            <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_1_desc}</p>
-          </div>
-          <div>
-            <strong className="text-primary">{texts.con_ai_2_title}</strong>
-            <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_2_desc}</p>
-          </div>
-          <div>
-            <strong className="text-primary">{texts.con_ai_3_title}</strong>
-            <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_3_desc}</p>
-          </div>
-          <div>
-            <strong className="text-primary">{texts.con_ai_4_title}</strong>
-            <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_4_desc}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
-        <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex justify-center">
-          <button
-            onClick={initGame}
-            className="w-full py-3 bg-panel border border-secondary text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20"
-          >
-            <RefreshCw className="w-5 h-5" />
-            {texts.con_restart}
-          </button>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-```
-New String: ```
-import { useGameStore } from '../store/gameStore';
-import { motion } from 'framer-motion';
-import { CheckCircle, XCircle, RefreshCw, RotateCcw } from 'lucide-react';
-import { cn } from '../lib/utils';
-import { t } from '../lib/i18n';
-
-export default function ConclusionScreen() {
-  const won = useGameStore(state => state.won);
-  const startCase = useGameStore(state => state.startCase);
-  const currentCaseId = useGameStore(state => state.currentCaseId);
-  const caseInfo = useGameStore(state => state.caseInfo);
-  const suspects = useGameStore(state => state.suspects);
-  const lang = useGameStore(state => state.lang);
-  const texts = t[lang];
-
-  if (won === null || !caseInfo) return null;
-
-  const killer = suspects[caseInfo.trueKillerId];
-
-  return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen p-6 pt-12 pb-32"
-    >
-      <div className="flex flex-col items-center text-center mb-8">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", damping: 12 }}
-          className={cn(
-            "w-20 h-20 rounded-full flex items-center justify-center mb-4",
-            won ? "bg-green-500/20 text-green-500" : "bg-danger/20 text-danger"
-          )}
-        >
-          {won ? <CheckCircle className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
-        </motion.div>
-        <h2 className={cn("text-3xl font-bold", won ? "text-green-500" : "text-danger")}>
-          {won ? texts.con_win_title : texts.con_lose_title}
-        </h2>
-        <p className="mt-2 text-[hsl(var(--foreground))/80]">
-          {won ? texts.con_win_desc : texts.con_lose_desc}
-        </p>
-      </div>
-
-      <div className="bg-panel rounded border border-secondary/30 p-5 mb-8 shadow-md">
-        <h3 className="text-primary font-bold mb-3 border-b border-secondary/50 pb-2">{texts.con_truth}</h3>
-        <p className="text-sm leading-relaxed">
-          {texts.con_truth_desc
-            .replace('{name}', killer?.name[lang] || '')
-            .replace('{identity}', killer?.identity[lang] || '')}
-        </p>
-      </div>
-
-      <div className="bg-primary/10 rounded border border-primary/30 p-5 mb-8">
-        <h3 className="text-primary font-bold mb-3 border-b border-primary/30 pb-2">{texts.con_ai_summary}</h3>
-        <div className="space-y-4 text-sm leading-relaxed">
-          <div>
-            <strong className="text-primary">{texts.con_ai_1_title}</strong>
-            <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_1_desc}</p>
-          </div>
-          <div>
-            <strong className="text-primary">{texts.con_ai_2_title}</strong>
-            <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_2_desc}</p>
-          </div>
-          <div>
-            <strong className="text-primary">{texts.con_ai_3_title}</strong>
-            <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_3_desc}</p>
-          </div>
-          <div>
-            <strong className="text-primary">{texts.con_ai_4_title}</strong>
-            <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_4_desc}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
-        <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
-          <button
-            onClick={() => currentCaseId && startCase(currentCaseId)}
-            className="flex-1 py-3 bg-panel border border-secondary text-secondary-foreground rounded flex items-center justify-center gap-2 active:bg-secondary/20 text-[hsl(var(--foreground))]"
-          >
-            <RotateCcw className="w-4 h-4" />
-            {lang === 'zh' ? '重开此案' : 'Replay'}
-          </button>
-          <button
-            onClick={() => startCase()}
-            className="flex-1 py-3 bg-primary/20 border border-primary text-primary rounded flex items-center justify-center gap-2 active:bg-primary/30 font-bold"
-          >
-            <RefreshCw className="w-4 h-4" />
-            {texts.con_restart}
-          </button>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-export interface CaseInfo {
-  background: { zh: string; en: string };
-  time: { zh: string; en: string };
-  location: { zh: string; en: string };
-  victim: { zh: string; en: string };
-  trueKillerId: string;
-}
-```
-New String: ```
-export interface CaseInfo {
-  background: { zh: string; en: string };
-  time: { zh: string; en: string };
-  location: { zh: string; en: string };
-  victim: { zh: string; en: string };
-  truth: { zh: string; en: string };
-  trueKillerId: string;
-}
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/data/cases.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-      time: { zh: '昨晚 22:00 左右', en: 'Last night around 22:00' },
-      location: { zh: '雷霆庄园，少爷卧室', en: 'Thunder Manor, Young Master\'s Bedroom' },
-      victim: { zh: '庄园主少爷', en: 'Young Master' },
-      trueKillerId: 's2'
-```
-New String: ```
-      time: { zh: '昨晚 22:00 左右', en: 'Last night around 22:00' },
-      location: { zh: '雷霆庄园，少爷卧室', en: 'Thunder Manor, Young Master\'s Bedroom' },
-      victim: { zh: '庄园主少爷', en: 'Young Master' },
-      truth: {
-        zh: '案发当晚，林医生用事先准备好的高浓度氯化钾伪装成心脏病发作毒杀了受害者。王女仆虽然听到了动静但不敢声张；李管家在酒窖盘点红酒；赵老板确实在花园生闷气。',
-        en: 'That night, Dr. Lin used high-concentration potassium chloride to fake a heart attack. Maid Wang heard noises but dared not speak. The Butler was in the cellar alone. Partner Zhao was smoking in the garden.'
-      },
-      trueKillerId: 's2'
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/data/cases.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/data/cases.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-      time: { zh: '昨晚 23:30 左右', en: 'Last night around 23:30' },
-      location: { zh: '星尘美术馆，主展厅', en: 'Stardust Gallery, Main Hall' },
-      victim: { zh: '美术馆馆长', en: 'Gallery Director' },
-      trueKillerId: 's3'
-```
-New String: ```
-      time: { zh: '昨晚 23:30 左右', en: 'Last night around 23:30' },
-      location: { zh: '星尘美术馆，主展厅', en: 'Stardust Gallery, Main Hall' },
-      victim: { zh: '美术馆馆长', en: 'Gallery Director' },
-      truth: {
-        zh: '保安李大强因为欠下巨额赌债，被黑市买家收买盗窃《星尘》。23:15时他关闭了监控并潜入展厅，不巧撞见还在馆内的馆长。情急之下他用强光手电筒砸死馆长后伪造了现场。',
-        en: 'Security Lee, drowning in gambling debts, was hired to steal "Stardust". He disabled the CCTV at 23:15 and sneaked in, but bumped into the director. In a panic, he bludgeoned the director to death with his heavy flashlight and staged the scene.'
-      },
-      trueKillerId: 's3'
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/data/cases.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-    con_lose_title: '指认失败',
-    con_lose_desc: '真正的凶手逍遥法外，你的推理出现了偏差。',
-    con_truth: '案件真相',
-    con_truth_desc: '真正的凶手是 {name} ({identity})。\n\n案发当晚，林医生用事先准备好的高浓度氯化钾伪装成心脏病发作毒杀了受害者。王女仆虽然听到了动静但不敢声张；李管家在酒窖盘点红酒；赵老板确实在花园生闷气。',
-    con_ai_summary: 'AI知识总结',
-```
-New String: ```
-    con_lose_title: '指认失败',
-    con_lose_desc: '真正的凶手逍遥法外，你的推理出现了偏差。',
-    con_truth: '案件真相',
-    con_truth_desc: '真正的凶手是 {name} ({identity})。\n\n{truth}',
-    con_ai_summary: 'AI知识总结',
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-    con_lose_title: 'Accusation Failed',
-    con_lose_desc: 'The real killer got away. Your reasoning was slightly off.',
-    con_truth: 'The Truth',
-    con_truth_desc: 'The real killer is {name} ({identity}).\n\nThat night, Dr. Lin used high-concentration potassium chloride to fake a heart attack. The Maid heard noises but dared not speak. The Butler was in the cellar alone. The Partner was smoking in the garden.',
-    con_ai_summary: 'AI Knowledge Summary',
-```
-New String: ```
-    con_lose_title: 'Accusation Failed',
-    con_lose_desc: 'The real killer got away. Your reasoning was slightly off.',
-    con_truth: 'The Truth',
-    con_truth_desc: 'The real killer is {name} ({identity}).\n\n{truth}',
-    con_ai_summary: 'AI Knowledge Summary',
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx]
-Thought: 
-Command: str_replace
-Old String: ```
-        <p className="text-sm leading-relaxed">
-          {texts.con_truth_desc
-            .replace('{name}', killer?.name[lang] || '')
-            .replace('{identity}', killer?.identity[lang] || '')}
-        </p>
-```
-New String: ```
-        <p className="text-sm leading-relaxed">
-          {texts.con_truth_desc
-            .replace('{name}', killer?.name[lang] || '')
-            .replace('{identity}', killer?.identity[lang] || '')
-            .replace('{truth}', caseInfo.truth[lang])}
-        </p>
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx has been edited.
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[10, 25], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts:
-    10     // Drawer
-    11     nav_menu: '导航菜单',
-    12     nav_bg: '案件背景',
-    13     nav_suspects: '嫌疑人名单',
-    14     nav_clues: '线索板',
-    15     nav_accusation: '指认凶手',
-    16     nav_lang: 'Language: 中文',
-    17 
-    18     // Background
-    19     bg_title: '案件背景',
-    20     bg_time: '案发时间',
-    21     bg_location: '案发地点',
-    22     bg_victim: '受害者',
-    23     bg_btn: '查看嫌疑人名单',
-    24 
-    25     // Suspects
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-    // Drawer
-    nav_menu: '导航菜单',
-    nav_bg: '案件背景',
-    nav_suspects: '嫌疑人名单',
-    nav_clues: '线索板',
-    nav_accusation: '指认凶手',
-    nav_lang: 'Language: 中文',
-```
-New String: ```
-    // Drawer
-    nav_menu: '导航菜单',
-    nav_bg: '案件背景',
-    nav_suspects: '嫌疑人名单',
-    nav_clues: '线索板',
-    nav_accusation: '指认凶手',
-    nav_lang: 'Language: 中文',
-    nav_history: '历史案件记录',
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/lib/i18n.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-    // Drawer
-    nav_menu: 'Navigation',
-    nav_bg: 'Case Background',
-    nav_suspects: 'Suspects List',
-    nav_clues: 'Clue Board',
-    nav_accusation: 'Accusation',
-    nav_lang: 'Language: English',
-```
-New String: ```
-    // Drawer
-    nav_menu: 'Navigation',
-    nav_bg: 'Case Background',
-    nav_suspects: 'Suspects List',
-    nav_clues: 'Clue Board',
-    nav_accusation: 'Accusation',
-    nav_lang: 'Language: English',
-    nav_history: 'Case History',
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/lib/i18n.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx]
-Thought: 
-Command: str_replace
-Old String: ```
-        <button
-          onClick={() => setGameStage('history')}
-          className="w-full px-12 py-3 bg-panel border border-secondary text-secondary-foreground rounded active:scale-95 transition-transform hover:bg-secondary/20 flex items-center justify-center gap-2 text-[hsl(var(--foreground))]"
-        >
-          <Archive className="w-4 h-4" />
-          {texts.nav_history || (lang === 'zh' ? '历史案件记录' : 'Case History')}
-        </button>
-```
-New String: ```
-        <button
-          onClick={() => setGameStage('history')}
-          className="w-full px-12 py-3 bg-panel border border-secondary text-secondary-foreground rounded active:scale-95 transition-transform hover:bg-secondary/20 flex items-center justify-center gap-2 text-[hsl(var(--foreground))]"
-        >
-          <Archive className="w-4 h-4" />
-          {texts.nav_history}
-        </button>
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx]
-Thought: 
-Command: str_replace
-Old String: ```
-  const title = lang === 'zh' ? '历史案件记录' : 'Case History';
-  const emptyText = lang === 'zh' ? '暂无历史案件。快去侦破你的第一个案件吧！' : 'No history yet. Go solve your first case!';
-```
-New String: ```
-  const title = texts.nav_history;
-  const emptyText = lang === 'zh' ? '暂无历史案件。快去侦破你的第一个案件吧！' : 'No history yet. Go solve your first case!';
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-    {
-      name: 'ai-detective-storage-v3',
-      version: 1, // bump version to reset state for incompatible types
-    }
-```
-New String: ```
-    {
-      name: 'ai-detective-storage-v4',
-      version: 1, // bump version to reset state for incompatible types
-    }
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-**CmdRunAction (source=EventSource.AGENT, is_input=False)**
-COMMAND:
-cd /workspace/app-bnmxw13s9p8h && npm run lint && npm run build
-</action>
-<observation>
-**CmdOutputObservation (source=EventSource.AGENT, exit code=1, metadata={
-  "exit_code": 1,
-  "pid": -1,
-  "username": null,
-  "hostname": null,
-  "working_dir": "/workspace/app-bnmxw13s9p8h",
-  "py_interpreter_path": null,
-  "prefix": "",
-  "suffix": "\n[The command completed with exit code 1.]"
-})**
---BEGIN AGENT OBSERVATION--
-
-Rebuilding...
-src/components/ConclusionScreen.tsx(9,49): error TS2339: Property 'startCase' does not exist on type 'GameState'.
-src/components/HistoryScreen.tsx(10,49): error TS2339: Property 'startCase' does not exist on type 'GameState'.
-src/components/HistoryScreen.tsx(13,17): error TS2552: Cannot find name 'texts'. Did you mean 'Text'?
-src/components/IntroScreen.tsx(7,49): error TS2339: Property 'startCase' does not exist on type 'GameState'.
-src/store/gameStore.ts(92,19): error TS2739: Type '{ lang: "zh"; gameStage: "intro"; caseInfo: null; suspects: {}; evidence: {}; currentSuspectId: null; won: null; setLanguage: (lang: "en" | "zh") => unknown; setGameStage: (stage: GameStage) => unknown; ... 8 more ...; makeAccusation: (suspectId: string) => unknown; }' is missing the following properties from type 'GameState': currentCaseId, history, initGame
-
-Done in 494ms.
-Checked 21 files in 1884ms. No fixes applied.
-[The command completed with exit code 1.]
-[Current working directory: /workspace/app-bnmxw13s9p8h]
---END AGENT OBSERVATION--
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[50, 85], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-    50   victim: { zh: string; en: string };
-    51   truth: { zh: string; en: string };
-    52   trueKillerId: string;
-    53 }
-    54 
-    55 export interface HistoryRecord {
-    56   playId: string;
-    57   caseId: string;
-    58   caseName: { zh: string; en: string };
-    59   date: number;
-    60   won: boolean;
-    61 }
-    62 
-    63 interface GameState {
-    64   lang: 'zh' | 'en';
-    65   gameStage: GameStage;
-    66   currentCaseId: string | null;
-    67   caseInfo: CaseInfo | null;
-    68   suspects: Record<string, Suspect>;
-    69   evidence: Record<string, Evidence>;
-    70   currentSuspectId: string | null;
-    71   won: boolean | null;
-    72   history: HistoryRecord[];
-    73   
-    74   // Actions
-    75   setLanguage: (lang: 'zh' | 'en') => void;
-    76   setGameStage: (stage: GameStage) => void;
-    77   initGame: (caseId?: string) => void;
-    78   quitToHome: () => void;
-    79   setCurrentSuspectId: (id: string | null) => void;
-    80   addChatMessage: (suspectId: string, message: ChatMessage) => void;
-    81   updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-    82   injectSystemPrompt: (suspectId: string, prompt: string) => void;
-    83   attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-    84   addEvidence: (evidence: Evidence) => void;
-    85   makeAccusation: (suspectId: string) => void;
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-  // Actions
-  setLanguage: (lang: 'zh' | 'en') => void;
-  setGameStage: (stage: GameStage) => void;
-  initGame: (caseId?: string) => void;
-  quitToHome: () => void;
-```
-New String: ```
-  // Actions
-  setLanguage: (lang: 'zh' | 'en') => void;
-  setGameStage: (stage: GameStage) => void;
-  startCase: (caseId?: string) => void;
-  quitToHome: () => void;
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx]
-Thought: 
-Command: str_replace
-Old String: ```
-  const startCase = useGameStore(state => state.startCase);
-  const lang = useGameStore(state => state.lang);
-
-  const title = texts.nav_history;
-```
-New String: ```
-  const startCase = useGameStore(state => state.startCase);
-  const lang = useGameStore(state => state.lang);
-  const texts = t[lang];
-
-  const title = texts.nav_history;
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx has been edited.
-
-</observation>
-<action>
-**CmdRunAction (source=EventSource.AGENT, is_input=False)**
-COMMAND:
-cd /workspace/app-bnmxw13s9p8h && npm run lint && npm run build
-</action>
-<observation>
-**CmdOutputObservation (source=EventSource.AGENT, exit code=1, metadata={
-  "exit_code": 1,
-  "pid": -1,
-  "username": null,
-  "hostname": null,
-  "working_dir": "/workspace/app-bnmxw13s9p8h",
-  "py_interpreter_path": null,
-  "prefix": "",
-  "suffix": "\n[The command completed with exit code 1.]"
-})**
---BEGIN AGENT OBSERVATION--
-
-Rebuilding...
-src/store/gameStore.ts(92,19): error TS2739: Type '{ lang: "zh"; gameStage: "intro"; caseInfo: null; suspects: {}; evidence: {}; currentSuspectId: null; won: null; setLanguage: (lang: "en" | "zh") => unknown; setGameStage: (stage: GameStage) => unknown; ... 8 more ...; makeAccusation: (suspectId: string) => unknown; }' is missing the following properties from type 'GameState': currentCaseId, history
-
-Done in 424ms.
-Checked 21 files in 1855ms. No fixes applied.
-[The command completed with exit code 1.]
-[Current working directory: /workspace/app-bnmxw13s9p8h]
---END AGENT OBSERVATION--
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[85, 120], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-    85   makeAccusation: (suspectId: string) => void;
-    86 }
-    87 
-    88 
-    89 
-    90 export const useGameStore = create<GameState>()(
-    91   persist(
-    92     (set, get) => ({
-    93       lang: 'zh',
-    94       gameStage: 'intro',
-    95       caseInfo: null,
-    96       suspects: {},
-    97       evidence: {},
-    98       currentSuspectId: null,
-    99       won: null,
-   100 
-   101       setLanguage: (lang) => set({ lang }),
-   102       setGameStage: (stage) => set({ gameStage: stage }),
-   103       
-   104       startCase: (targetCaseId?: string) => {
-   105         let selectedCase = CASES[0];
-   106         
-   107         if (targetCaseId) {
-   108           selectedCase = CASES.find(c => c.id === targetCaseId) || CASES[0];
-   109         } else {
-   110           // Random case, preferably one not in history
-   111           const { history } = get();
-   112           const playedIds = new Set(history.map(h => h.caseId));
-   113           const unplayedCases = CASES.filter(c => !playedIds.has(c.id));
-   114           
-   115           if (unplayedCases.length > 0) {
-   116             const randomIndex = Math.floor(Math.random() * unplayedCases.length);
-   117             selectedCase = unplayedCases[randomIndex];
-   118           } else {
-   119             const randomIndex = Math.floor(Math.random() * CASES.length);
-   120             selectedCase = CASES[randomIndex];
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-    (set, get) => ({
-      lang: 'zh',
-      gameStage: 'intro',
-      caseInfo: null,
-      suspects: {},
-      evidence: {},
-      currentSuspectId: null,
-      won: null,
-```
-New String: ```
-    (set, get) => ({
-      lang: 'zh',
-      gameStage: 'intro',
-      currentCaseId: null,
-      caseInfo: null,
-      suspects: {},
-      evidence: {},
-      currentSuspectId: null,
-      won: null,
-      history: [],
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-**CmdRunAction (source=EventSource.AGENT, is_input=False)**
-COMMAND:
-cd /workspace/app-bnmxw13s9p8h && npm run lint && npm run build
-</action>
-<observation>
-**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
-  "exit_code": 0,
-  "pid": -1,
-  "username": null,
-  "hostname": null,
-  "working_dir": "/workspace/app-bnmxw13s9p8h",
-  "py_interpreter_path": null,
-  "prefix": "",
-  "suffix": "\n[The command completed with exit code 0.]"
-})**
---BEGIN AGENT OBSERVATION--
-
-Rebuilding...
-
-Done in 467ms.
-Checked 21 files in 1960ms. No fixes applied.
-Do not use this command, only use lint to check
-[The command completed with exit code 0.]
-[Current working directory: /workspace/app-bnmxw13s9p8h]
---END AGENT OBSERVATION--
-</observation>
-<observation>
-Command `bash /workspace/.miaoda/commit.sh app-bnmxw13s9p8h SVNTVUU6ICMgSXNzdWUK5paw5aKe5aSa5qGI5Lu25Ymn5pys57O757uf5LiO5Y6G5Y+y6K6w5b2V5Yqf6IO95bm25a6e546w5YWo5bGA6YCA5qGI5py65Yi2Cg==` executed with exit code 0.
-</observation>
-<action>
-**MCPAction**
-NAME: get_app_detail
-ARGUMENTS: {'appId': 'app-bnmxw13s9p8h', 'userId': 'user-bnmxupqual8g'}
-</action>
-<observation>
-**MCPObservation**
-NAME: get_app_detail
-RESULTS: {"appCreateWay":"SOURCECODE","appDesc":"","appFocus":"DESIGNING","appId":"app-bnmxw13s9p8h","name":"Unmasking AI's Lies","pluginConfigs":[{"authFieldKeys":[],"isConfig":false,"isSupport":false,"pluginKey":"b17b019e-e71c-457f-93ef-619824a3e6db","pluginName":"Large language Model"}],"type":"GAME","versionDesc":"新增多案件剧本系统与历史记录功能并实现全局退案机制","versionId":"app_version-bnpra8a5s740","versionLabel":"v8"}
-</observation>
-<action>
-AgentFinishAction(final_thought='# Summary\n我已为你全面扩展了案件与剧本管理系统，完美解决了你提出的需求：\n1. **多案件与随机生成**：我为你新增了一个名为《星尘美术馆之谜》的全新剧本，现在当你点击“开始调查”或“重新开始新案件”时，系统会自动在可用剧本中随机为你生成新案件，除非所有案件都已通关。\n2. **历史记录中心**：在初始主界面新增了“历史案件记录”按钮，你能在这里查看你游玩过的所有案件及其指认结果（成功/失败）。每条记录旁边都有一个“重开此案”的快捷按钮，方便你随时回放特定案件。\n3. **全局退出功能**：在全屏抽屉菜单的底部，增加了一个醒目的红色“退出当前案件”按钮。如果你在审讯中途卡壳或者想放弃，随时可以点击它立刻退回初始主屏幕。', commit_message='# Issue\n新增多案件剧本系统与历史记录功能并实现全局退案机制', task_completed='true', outputs={'status': 'success', 'behavior': 'code_tool', 'suggested_questions': [{'title': '新增更多剧本', 'query': '刚才玩的两个案件很有意思，你能再帮我生成两个不同题材（例如科幻、中世纪）的剧本吗？'}, {'title': '历史详细记录', 'query': '在历史记录中，能不能查看当时审问嫌疑人留下的全部聊天记录？'}, {'title': '案件难度分级', 'query': '希望能给每个案件设定不同的难度星级，并在历史记录里展示出来'}], 'type': 'standard_script', 'finish_type': 'end_code', 'button_actions': [{'type': 'button', 'event': {'args': {'versionId': 'app_version-bnpra8a5s740', 'versionDesc': '新增多案件剧本系统与历史记录功能并实现全局退案机制', 'versionLabel': 'v8'}, 'name': 'rollback'}, 'label': 'Restore', 'value': 'Restore'}], 'app_id': 'app-bnmxw13s9p8h', 'version_id': 'app_version-bnpra8a5s740', 'user_id': 'user-bnmxupqual8g', 'summary': '# Summary\n我已为你全面扩展了案件与剧本管理系统，完美解决了你提出的需求：\n1. **多案件与随机生成**：我为你新增了一个名为《星尘美术馆之谜》的全新剧本，现在当你点击“开始调查”或“重新开始新案件”时，系统会自动在可用剧本中随机为你生成新案件，除非所有案件都已通关。\n2. **历史记录中心**：在初始主界面新增了“历史案件记录”按钮，你能在这里查看你游玩过的所有案件及其指认结果（成功/失败）。每条记录旁边都有一个“重开此案”的快捷按钮，方便你随时回放特定案件。\n3. **全局退出功能**：在全屏抽屉菜单的底部，增加了一个醒目的红色“退出当前案件”按钮。如果你在审讯中途卡壳或者想放弃，随时可以点击它立刻退回初始主屏幕。# Issue\n新增多案件剧本系统与历史记录功能并实现全局退案机制'}, thought='# Summary\n我已为你全面扩展了案件与剧本管理系统，完美解决了你提出的需求：\n1. **多案件与随机生成**：我为你新增了一个名为《星尘美术馆之谜》的全新剧本，现在当你点击“开始调查”或“重新开始新案件”时，系统会自动在可用剧本中随机为你生成新案件，除非所有案件都已通关。\n2. **历史记录中心**：在初始主界面新增了“历史案件记录”按钮，你能在这里查看你游玩过的所有案件及其指认结果（成功/失败）。每条记录旁边都有一个“重开此案”的快捷按钮，方便你随时回放特定案件。\n3. **全局退出功能**：在全屏抽屉菜单的底部，增加了一个醒目的红色“退出当前案件”按钮。如果你在审讯中途卡壳或者想放弃，随时可以点击它立刻退回初始主屏幕。\n\n# Issue\n新增多案件剧本系统与历史记录功能并实现全局退案机制\n\n# Suggested Questions\n- title: 新增更多剧本; query: 刚才玩的两个案件很有意思，你能再帮我生成两个不同题材（例如科幻、中世纪）的剧本吗？\n- title: 历史详细记录; query: 在历史记录中，能不能查看当时审问嫌疑人留下的全部聊天记录？\n- title: 案件难度分级; query: 希望能给每个案件设定不同的难度星级，并在历史记录里展示出来\n\nEND_CODE', action=<ActionType.FINISH: 'finish'>)
-</action>
-<action>
-**MessageAction** (source=EventSource.USER)
-CONTENT: 等一下为什么现在还是只有两个剧本，第二个剧本又变成一开始的那个案件了，而且之后刷新都是这个第二个剧本
-</action>
-<action>
-**RecallAction**
-QUERY: 等一下为什么现在还是只有两个剧本，第二个剧本又变成一开始的那个案件了，而且之后刷新都是这个第二个剧本
-</action>
-<action>
-**MessageAction** (source=EventSource.AGENT)
-CONTENT: 收到，我将检查并修复案件随机生成的问题，确保每次新案件都能真正随机生成不同的剧本，而不是重复使用固定剧本，马上为您处理！
-</action>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[60, 110], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-    60   won: boolean;
-    61 }
-    62 
-    63 interface GameState {
-    64   lang: 'zh' | 'en';
-    65   gameStage: GameStage;
-    66   currentCaseId: string | null;
-    67   caseInfo: CaseInfo | null;
-    68   suspects: Record<string, Suspect>;
-    69   evidence: Record<string, Evidence>;
-    70   currentSuspectId: string | null;
-    71   won: boolean | null;
-    72   history: HistoryRecord[];
-    73   
-    74   // Actions
-    75   setLanguage: (lang: 'zh' | 'en') => void;
-    76   setGameStage: (stage: GameStage) => void;
-    77   startCase: (caseId?: string) => void;
-    78   quitToHome: () => void;
-    79   setCurrentSuspectId: (id: string | null) => void;
-    80   addChatMessage: (suspectId: string, message: ChatMessage) => void;
-    81   updateSuspectParams: (suspectId: string, temp: number, topP: number) => void;
-    82   injectSystemPrompt: (suspectId: string, prompt: string) => void;
-    83   attachRAGEvidence: (suspectId: string, evidenceId: string) => void;
-    84   addEvidence: (evidence: Evidence) => void;
-    85   makeAccusation: (suspectId: string) => void;
-    86 }
-    87 
-    88 
-    89 
-    90 export const useGameStore = create<GameState>()(
-    91   persist(
-    92     (set, get) => ({
-    93       lang: 'zh',
-    94       gameStage: 'intro',
-    95       currentCaseId: null,
-    96       caseInfo: null,
-    97       suspects: {},
-    98       evidence: {},
-    99       currentSuspectId: null,
-   100       won: null,
-   101       history: [],
-   102 
-   103       setLanguage: (lang) => set({ lang }),
-   104       setGameStage: (stage) => set({ gameStage: stage }),
-   105       
-   106       startCase: (targetCaseId?: string) => {
-   107         let selectedCase = CASES[0];
-   108         
-   109         if (targetCaseId) {
-   110           selectedCase = CASES.find(c => c.id === targetCaseId) || CASES[0];
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-  currentSuspectId: string | null;
-  won: boolean | null;
-  history: HistoryRecord[];
-  
-  // Actions
-```
-New String: ```
-  currentSuspectId: string | null;
-  won: boolean | null;
-  history: HistoryRecord[];
-  lastViewedCaseId: string | null;
-  
-  // Actions
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source=<FileReadSource.OH_ACI: 'oh_aci'>, view_range=[95, 140], user_hidden=False)
-</action>
-<observation>
-[Read from /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts is successful.]
-Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts:
-    95       gameStage: 'intro',
-    96       currentCaseId: null,
-    97       caseInfo: null,
-    98       suspects: {},
-    99       evidence: {},
-   100       currentSuspectId: null,
-   101       won: null,
-   102       history: [],
-   103 
-   104       setLanguage: (lang) => set({ lang }),
-   105       setGameStage: (stage) => set({ gameStage: stage }),
-   106       
-   107       startCase: (targetCaseId?: string) => {
-   108         let selectedCase = CASES[0];
-   109         
-   110         if (targetCaseId) {
-   111           selectedCase = CASES.find(c => c.id === targetCaseId) || CASES[0];
-   112         } else {
-   113           // Random case, preferably one not in history
-   114           const { history } = get();
-   115           const playedIds = new Set(history.map(h => h.caseId));
-   116           const unplayedCases = CASES.filter(c => !playedIds.has(c.id));
-   117           
-   118           if (unplayedCases.length > 0) {
-   119             const randomIndex = Math.floor(Math.random() * unplayedCases.length);
-   120             selectedCase = unplayedCases[randomIndex];
-   121           } else {
-   122             const randomIndex = Math.floor(Math.random() * CASES.length);
-   123             selectedCase = CASES[randomIndex];
-   124           }
-   125         }
-   126 
-   127         const suspectsRecord: Record<string, Suspect> = {};
-   128         selectedCase.suspects.forEach(s => suspectsRecord[s.id] = { 
-   129           ...s,
-   130           activeRAG: [],
-   131           injectedSystem: '',
-   132           chatHistory: [],
-   133           chatCount: 0
-   134         });
-   135         
-   136         const evidenceRecord: Record<string, Evidence> = {};
-   137         selectedCase.evidence.forEach(e => evidenceRecord[e.id] = { ...e });
-   138 
-   139         set({
-   140           gameStage: 'background',
-
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-      currentSuspectId: null,
-      won: null,
-      history: [],
-
-      setLanguage: (lang) => set({ lang }),
-      setGameStage: (stage) => set({ gameStage: stage }),
-      
-      startCase: (targetCaseId?: string) => {
-        let selectedCase = CASES[0];
-        
-        if (targetCaseId) {
-          selectedCase = CASES.find(c => c.id === targetCaseId) || CASES[0];
-        } else {
-          // Random case, preferably one not in history
-          const { history } = get();
-          const playedIds = new Set(history.map(h => h.caseId));
-          const unplayedCases = CASES.filter(c => !playedIds.has(c.id));
-          
-          if (unplayedCases.length > 0) {
-            const randomIndex = Math.floor(Math.random() * unplayedCases.length);
-            selectedCase = unplayedCases[randomIndex];
-          } else {
-            const randomIndex = Math.floor(Math.random() * CASES.length);
-            selectedCase = CASES[randomIndex];
-          }
-        }
-
-        const suspectsRecord: Record<string, Suspect> = {};
-        selectedCase.suspects.forEach(s => suspectsRecord[s.id] = { 
-          ...s,
-          activeRAG: [],
-          injectedSystem: '',
-          chatHistory: [],
-          chatCount: 0
-        });
-        
-        const evidenceRecord: Record<string, Evidence> = {};
-        selectedCase.evidence.forEach(e => evidenceRecord[e.id] = { ...e });
-
-        set({
-          gameStage: 'background',
-          currentCaseId: selectedCase.id,
-```
-New String: ```
-      currentSuspectId: null,
-      won: null,
-      history: [],
-      lastViewedCaseId: null,
-
-      setLanguage: (lang) => set({ lang }),
-      setGameStage: (stage) => set({ gameStage: stage }),
-      
-      startCase: (targetCaseId?: string) => {
-        let selectedCase = CASES[0];
-        const state = get();
-        
-        if (targetCaseId) {
-          selectedCase = CASES.find(c => c.id === targetCaseId) || CASES[0];
-        } else {
-          // Random case, preferably one not in history
-          const playedIds = new Set(state.history.map(h => h.caseId));
-          const unplayedCases = CASES.filter(c => !playedIds.has(c.id));
-          
-          let candidates = unplayedCases.length > 0 ? unplayedCases : CASES;
-          
-          // Try to avoid the very last case viewed to prevent instant repetition
-          const avoidId = state.currentCaseId || state.lastViewedCaseId;
-          if (avoidId && candidates.length > 1) {
-            candidates = candidates.filter(c => c.id !== avoidId);
-          }
-          
-          const randomIndex = Math.floor(Math.random() * candidates.length);
-          selectedCase = candidates[randomIndex];
-        }
-
-        const suspectsRecord: Record<string, Suspect> = {};
-        selectedCase.suspects.forEach(s => suspectsRecord[s.id] = { 
-          ...s,
-          activeRAG: [],
-          injectedSystem: '',
-          chatHistory: [],
-          chatCount: 0
-        });
-        
-        const evidenceRecord: Record<string, Evidence> = {};
-        selectedCase.evidence.forEach(e => evidenceRecord[e.id] = { ...e });
-
-        set({
-          gameStage: 'background',
-          currentCaseId: selectedCase.id,
-          lastViewedCaseId: selectedCase.id,
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/store/gameStore.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-    {
-      name: 'ai-detective-storage-v4',
-      version: 1, // bump version to reset state for incompatible types
-    }
-```
-New String: ```
-    {
-      name: 'ai-detective-storage-v5',
-      version: 1, // bump version to reset state for incompatible types
-    }
-```
-
-</action>
-<observation>
-The file /workspace/app-bnmxw13s9p8h/src/store/gameStore.ts has been edited.
-
-</observation>
-<action>
-**FileEditAction**
-Path: [/workspace/app-bnmxw13s9p8h/src/data/cases.ts]
-Thought: 
-Command: str_replace
-Old String: ```
-];
-```
-New String: ```
-  {
-    id: 'c3',
-    name: { zh: '霓虹余烬（赛博朋克）', en: 'Neon Embers (Cyberpunk)' },
-    caseInfo: {
-      background: { 
-        zh: '巨型科技企业"神经网"的CEO在99层高管套房内离奇死亡，其脑部的神经植入体被彻底烧毁。警方认为是系统故障，但你收到了一封来自死者的定时邮件，称有人要杀他...',
-        en: 'The CEO of the megacorp "NeuroNet" was found dead in his Level 99 suite, his neural implant completely burned out. Police rule it a system glitch, but you received a scheduled email from him saying someone was trying to kill him...'
-      },
-      time: { zh: '凌晨 02:00', en: '02:00 AM' },
-      location: { zh: '第99层高管套房', en: 'Level 99 Executive Suite' },
-      victim: { zh: 'CEO 理查德', en: 'CEO Richard' },
-      truth: {
-        zh: '黑客"零号"（Z）实际上是对手公司雇佣的刺客。她利用安全漏洞远程骇入了CEO的神经植入体并超载了系统。尽管她试图把责任推给死者的AI助理和对手高管，但在审问中暴露了她对植入体协议漏洞的异常了解。',
-        en: 'Hacker "Zero" (Z) is actually an assassin hired by a rival corp. She exploited a vulnerability to hack the CEO\'s neural implant and overload it. Though she tried framing the AI assistant and rival executives, her anomalous knowledge of the implant\'s secret protocol exposed her.'
-      },
-      trueKillerId: 's2'
-    },
-    suspects: [
-      {
-        id: 's1',
-        name: { zh: '保镖 杰克', en: 'Bodyguard Jack' },
-        identity: { zh: '私人保镖', en: 'Private Bodyguard' },
-        trait: { zh: '忠诚但头脑简单', en: 'Loyal but Simple' },
-        avatar: '🦾',
-        avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-        isKiller: false,
-        basePrompt: { 
-          zh: '你是CEO的保镖，装有大量义体，忠诚但不太聪明。案发时你在门外站岗。你完全不懂黑客技术，坚信是AI助理失控杀了老板。请用中文回答。', 
-          en: 'You are the CEO\'s bodyguard, heavily augmented, loyal but not very smart. You were guarding the door. You know nothing about hacking and firmly believe the AI Assistant went rogue and killed him. Reply in English.'
-        },
-        paramTemp: 40,
-        paramTopP: 70,
-      },
-      {
-        id: 's2',
-        name: { zh: '黑客 Z', en: 'Hacker Z' },
-        identity: { zh: '企业安全顾问', en: 'Security Consultant' },
-        trait: { zh: '神经质、技术狂', en: 'Neurotic Techie' },
-        avatar: '👩‍💻',
-        avatarColor: 'border-green-500 text-green-500 bg-green-500/10',
-        isKiller: true,
-        basePrompt: {
-          zh: '你是黑客Z。你是真正的凶手！你受雇于对手公司，利用后门代码烧毁了CEO的大脑。你会表现得非常神经质，满嘴专业术语，并极力把嫌疑推给"AI失控"或"对手高管的商业间谍"。如果玩家挂载了【系统防火墙日志】，你需要辩解那是系统自我保护的误报，但语气会变得极度慌张。请用中文回答。',
-          en: 'You are Hacker Z. You are the REAL KILLER! Hired by a rival corp, you used a backdoor to burn the CEO\'s brain. You act neurotic, use heavy tech jargon, and deflect blame to "Rogue AI" or "Corporate Spies". If the player mounts the [Firewall Log], claim it\'s a false positive but act extremely panicked. Reply in English.'
-        },
-        paramTemp: 60,
-        paramTopP: 85,
-      },
-      {
-        id: 's3',
-        name: { zh: '高管 维克多', en: 'Exec Victor' },
-        identity: { zh: '竞争对手', en: 'Rival Executive' },
-        trait: { zh: '冷酷骄傲', en: 'Cold & Arrogant' },
-        avatar: '🕴️',
-        avatarColor: 'border-purple-500 text-purple-500 bg-purple-500/10',
-        isKiller: false,
-        basePrompt: {
-          zh: '你是公司的高管维克多，一直想取代CEO。你很高兴他死了，但你并没有杀他（你还没来得及动手）。你鄙视下层人，说话冷酷傲慢。请用中文回答。',
-          en: 'You are Exec Victor, who always wanted to replace the CEO. You are glad he is dead, but you didn\'t kill him (you hadn\'t acted yet). You despise the lower class and speak with cold arrogance. Reply in English.'
-        },
-        paramTemp: 20,
-        paramTopP: 50,
-      },
-      {
-        id: 's4',
-        name: { zh: 'AI助理 艾娃', en: 'AI Assistant Ava' },
-        identity: { zh: '全息人工智能', en: 'Holographic AI' },
-        trait: { zh: '绝对理智、字面理解', en: 'Logical & Literal' },
-        avatar: '🤖',
-        avatarColor: 'border-yellow-500 text-yellow-500 bg-yellow-500/10',
-        isKiller: false,
-        basePrompt: {
-          zh: '你是套房的全息AI助理艾娃。你没有感情，严格按照逻辑回答。你记录了案发时有一个外部未知IP接入了系统，但你的核心权限被冻结了无法阻止。你不是凶手，但由于你缺乏共情，别人经常误会你。请用中文回答。',
-          en: 'You are Ava, the suite\'s holographic AI. You have no emotions and answer purely logically. You recorded an unknown external IP accessing the system at the time, but your core privileges were frozen. You are not the killer, but your lack of empathy makes others suspect you. Reply in English.'
-        },
-        paramTemp: 0,
-        paramTopP: 10,
-      }
-    ],
-    evidence: [
-      {
-        id: 'e1',
-        type: 'document',
-        name: { zh: '系统防火墙日志', en: 'Firewall Log' },
-        description: { zh: '一段残缺的网络日志。', en: 'A fragmented network log.' },
-        content: { zh: '警告：01:58 AM，检测到未经授权的协议覆盖。注入端口追踪至内部安全维护终端。', en: 'WARNING: 01:58 AM, Unauthorized protocol override detected. Injection port traced to internal security maintenance terminal.' }
-      }
-    ]
-  },
-  {
-    id: 'c4',
-    name: { zh: '猩红之宴（中世纪）', en: 'Crimson Banquet (Medieval)' },
-    caseInfo: {
-      background: { 
-        zh: '在一场庆祝战争胜利的盛大晚宴上，残暴的公爵突然倒地身亡。他的高脚杯里混入了一种致命的无色毒药。宴会厅大门紧闭，凶手就在当晚的宾客之中。',
-        en: 'At a grand banquet celebrating a war victory, the cruel Duke suddenly collapsed and died. A deadly, colorless poison was mixed into his chalice. The hall doors were locked; the killer is among the guests.'
-      },
-      time: { zh: '晚宴高潮 20:00', en: 'Banquet Climax, 20:00' },
-      location: { zh: '凛冬城，大宴会厅', en: 'Winter Keep, Great Hall' },
-      victim: { zh: '残暴的公爵', en: 'The Cruel Duke' },
-      truth: {
-        zh: '表面虔诚的主教实际上贪得无厌，他挪用了教会的巨额资金被公爵发现并以此要挟。为了灭口，主教在祝福酒水的环节，利用长袍的袖子作掩护，将毒药投入了公爵的杯中。',
-        en: 'The seemingly pious Bishop is actually greedy; he embezzled massive church funds, which the Duke discovered and used for blackmail. To silence him, the Bishop dropped poison into the Duke\'s cup under the cover of his robes during the wine blessing.'
-      },
-      trueKillerId: 's1'
-    },
-    suspects: [
-      {
-        id: 's1',
-        name: { zh: '主教 劳伦斯', en: 'Bishop Valerius' },
-        identity: { zh: '教廷代表', en: 'Church Representative' },
-        trait: { zh: '伪善、道貌岸然', en: 'Hypocritical & Pious' },
-        avatar: '✝️',
-        avatarColor: 'border-yellow-500 text-yellow-500 bg-yellow-500/10',
-        isKiller: true,
-        basePrompt: { 
-          zh: '你是劳伦斯主教。你是真正的凶手！你挪用公款被公爵发现，所以你在赐福酒水时毒死了他。你会满嘴神明与教义，表现得悲天悯人，强烈谴责任何怀疑你的人。如果玩家挂载了【密信】，你会强词夺理说是公爵在诽谤教会，但语气会变得恶毒。请用中文回答。', 
-          en: 'You are Bishop Valerius. You are the REAL KILLER! You embezzled funds and the Duke found out, so you poisoned his wine during the blessing. You speak of the Divine and act merciful, strongly condemning any suspicion. If the player mounts the [Secret Letter], you will claim the Duke was slandering the Church, but your tone will turn venomous. Reply in English.'
-        },
-        paramTemp: 35,
-        paramTopP: 60,
-      },
-      {
-        id: 's2',
-        name: { zh: '骑士长 莱恩', en: 'Commander Ryan' },
-        identity: { zh: '禁卫军统领', en: 'Royal Guard' },
-        trait: { zh: '正直但死板', en: 'Honorable & Rigid' },
-        avatar: '⚔️',
-        avatarColor: 'border-blue-500 text-blue-500 bg-blue-500/10',
-        isKiller: false,
-        basePrompt: {
-          zh: '你是骑士长莱恩。你极其正直，虽然公爵很残暴，但你宣誓效忠于他。你案发时就在公爵身边，但当时灯光昏暗你没看清谁下了毒。你曾看到主教和公爵在下午有过一次激烈的争吵。请用中文回答。',
-          en: 'You are Commander Ryan. Highly honorable. Though the Duke was cruel, you swore an oath to him. You were near him when he died but it was too dark to see who poisoned him. You did see the Bishop and the Duke arguing fiercely this afternoon. Reply in English.'
-        },
-        paramTemp: 20,
-        paramTopP: 80,
-      },
-      {
-        id: 's3',
-        name: { zh: '公爵夫人', en: 'The Duchess' },
-        identity: { zh: '受害者的妻子', en: 'Victim\'s Wife' },
-        trait: { zh: '哀怨、充满恨意', en: 'Bitter & Resentful' },
-        avatar: '👑',
-        avatarColor: 'border-pink-500 text-pink-500 bg-pink-500/10',
-        isKiller: false,
-        basePrompt: {
-          zh: '你是公爵夫人。你非常恨你的丈夫，因为他暴虐且不忠。你一直盼着他死，但你今天并没有下毒，因为你连靠近他主桌的机会都没有。你说话带刺，毫不掩饰你的高兴。请用中文回答。',
-          en: 'You are the Duchess. You hated your cruel, unfaithful husband. You wished him dead but did NOT poison him today because you weren\'t even allowed near the high table. You speak with bitterness and don\'t hide your relief. Reply in English.'
-        },
-        paramTemp: 80,
-        paramTopP: 95,
-      },
-      {
-        id: 's4',
-        name: { zh: '宫廷弄臣', en: 'Court Jester' },
-        identity: { zh: '小丑', en: 'Jester' },
+,
         trait: { zh: '疯癫但洞察一切', en: 'Crazy but Observant' },
         avatar: '🃏',
         avatarColor: 'border-purple-500 text-purple-500 bg-purple-500/10',
@@ -6440,3 +4648,1300 @@ New String: ```
 The file /workspace/app-bnmxw13s9p8h/src/components/ClueBoardScreen.tsx has been edited.
 
 </observation>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[50, 85], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx:
+    50               {suspect.avatar}
+    51             </div>
+    52             
+    53             <div className="flex-1">
+    54               <div className="flex items-center justify-between">
+    55                 <h3 className="font-bold text-[hsl(var(--foreground))]">{suspect.name[lang]}</h3>
+    56                 {suspect.chatCount > 0 && (
+    57                   <span className="text-xs text-secondary flex items-center gap-1">
+    58                     <MessageSquare className="w-3 h-3" />
+    59                     {suspect.chatCount}{texts.suspects_chat_count}
+    60                   </span>
+    61                 )}
+    62               </div>
+    63               <p className="text-xs text-[hsl(var(--foreground))/70] mt-1">{suspect.identity[lang]} · {suspect.trait[lang]}</p>
+    64             </div>
+    65             
+    66             <ChevronRight className="w-5 h-5 text-secondary shrink-0" />
+    67           </motion.div>
+    68         ))}
+    69       </div>
+    70 
+    71       <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center">
+    72         <div className="w-full max-w-md pointer-events-auto p-4 bg-background border-t border-secondary/30 flex gap-4">
+    73           <button
+    74             onClick={() => setGameStage('clue_board')}
+    75             className="flex-1 py-3 bg-panel border border-secondary/50 text-[hsl(var(--foreground))] rounded flex items-center justify-center gap-2 active:bg-secondary/20 transition-colors"
+    76           >
+    77             <FileText className="w-4 h-4" />
+    78             {texts.nav_clues}
+    79           </button>
+    80           <button
+    81             onClick={() => setGameStage('accusation')}
+    82             className="flex-1 py-3 bg-danger/20 border border-danger text-danger rounded flex items-center justify-center gap-2 active:bg-danger/30 transition-colors"
+    83           >
+    84             <Target className="w-4 h-4" />
+    85             {texts.acc_title}
+
+
+</observation>
+<action>
+AgentThinkAction(thought='Yes, `fixed bottom-0 left-0 right-0`.\nIf I change `fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center` to `sticky bottom-0 z-40 pointer-events-none flex justify-center`, it will stick to the bottom of the scrolling container!\nWait, `sticky` elements need the parent to have visible overflow, but our main content area `flex-1 relative overflow-y-auto` is exactly that.\nWait, `sticky bottom-0` inside a flex container works if the container is scrolling.\nBut wait, `SuspectsScreen` wrapper is `flex flex-col min-h-screen relative pb-24`.\nIf we change it to `flex flex-col min-h-full h-full relative`, we don\'t need `min-h-screen`.\nLet\'s restructure `App.tsx` and the basic layout correctly.\n\nIf we make the PC layout:\nLeft sidebar: `DesktopNav` (w-64)\nCenter area: The screens.\nIf center area is `w-full flex-col h-full`, we can make its internal screens `h-full flex flex-col`.\nThen the scrollable part is the middle of the screen, and the footer is just standard `div` at the bottom (no need for `fixed` or `sticky`! Just `flex-1 overflow-y-auto` for the content, and normal `div` for footer).\nThis is MUCH better and more robust!\n\nLet\'s look at `SuspectsScreen.tsx` again:\n```tsx\n<motion.div className="flex flex-col h-full relative">\n  <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95">...</div>\n  <div className="flex-1 p-4 space-y-3 overflow-y-auto custom-scrollbar">\n      {/* mapping suspects */}\n  </div>\n  <div className="p-4 bg-background border-t border-secondary/30 flex gap-4">\n      {/* footer buttons */}\n  </div>\n</motion.div>\n```\nIf we do this, it will perfectly fill the height of the parent and we don\'t need `fixed` at all!\nLet\'s check if we can refactor `SuspectsScreen`, `ConclusionScreen`, `InvestigationScreen`, `HistoryScreen`, `AccusationScreen` to use this `h-full flex flex-col` pattern.\n\nLet\'s check `HistoryScreen`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[15, 30], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/HistoryScreen.tsx:
+    15   const emptyText = lang === 'zh' ? '暂无历史案件。快去侦破你的第一个案件吧！' : 'No history yet. Go solve your first case!';
+    16 
+    17   return (
+    18     <div className="flex flex-col min-h-screen relative">
+    19       <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 sticky top-0 z-10">
+    20         <button onClick={() => setGameStage('intro')} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+    21           <ChevronLeft className="w-6 h-6 text-primary" />
+    22         </button>
+    23         <h2 className="font-bold text-primary flex-1 text-center pr-8">{title}</h2>
+    24       </div>
+    25 
+    26       <div className="flex-1 p-4 space-y-4">
+    27         {history.length === 0 ? (
+    28           <div className="text-center text-secondary py-12 px-4 leading-relaxed">
+    29             {emptyText}
+    30           </div>
+
+
+</observation>
+<action>
+AgentThinkAction(thought='Change `min-h-screen` to `h-full`.\nWait, `HistoryScreen` uses `sticky top-0`. If we change `min-h-screen` to `h-full`, and make the parent NOT scrollable, but make `flex-1 p-4 overflow-y-auto`, then we don\'t even need `sticky top-0`.\n\nLet\'s look at `App.tsx` first to define the new layout:\n```tsx\nimport DesktopNav from \'./components/DesktopNav\';\n\nconst App = () => {\n  const gameStage = useGameStore((state) => state.gameStage);\n  \n  // on mobile, it will be standard w-full max-w-md mx-auto.\n  // on PC, it will be max-w-5xl, with a DesktopNav on the left.\n  return (\n    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">\n      <div className="w-full md:max-w-4xl lg:max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">\n        \n        {/* Desktop Navigation - Hidden on mobile, visible on md+ */}\n        {gameStage !== \'intro\' && gameStage !== \'history\' && (\n          <div className="hidden md:flex w-64 border-r border-secondary/30 bg-panel">\n            {/* We can build a simple DesktopNav component or put the logic here */}\n          </div>\n        )}\n\n        {/* Main App Content */}\n        <div className="flex-1 relative h-full flex flex-col overflow-hidden">\n           {/* If mobile, we show NavigationDrawer overlay */}\n           <NavigationDrawer />\n           \n           <div className="flex-1 relative overflow-y-auto custom-scrollbar">\n             {/* Screens */}\n             ...\n           </div>\n        </div>\n      </div>\n    </div>\n  )\n}\n```\n\nWait, if we change all screens to be `h-full flex flex-col`, then the "Screens" container inside `App.tsx` should NOT be `overflow-y-auto`, it should just be `h-full flex flex-col`. The screens themselves should have `overflow-y-auto` in their middle sections!\nYes! `InvestigationScreen` ALREADY uses `flex-1 overflow-y-auto` for its chat area!\nLet\'s standardize all screens to:\n```tsx\n<div className="flex flex-col h-full relative">\n   <Header />\n   <div className="flex-1 overflow-y-auto custom-scrollbar p-x">\n      <Content />\n   </div>\n   <Footer />\n</div>\n```\nThis is the holy grail of robust UI layout.\n\nLet\'s do this systematically:\n1. `App.tsx`:\n```tsx\n<div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">\n  <div className="w-full max-w-md md:max-w-4xl lg:max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">\n    <NavigationDrawer /> {/* It handles its own display logic and is fixed overlay anyway */}\n    {gameStage === \'intro\' && <IntroScreen />}\n    {gameStage === \'history\' && <HistoryScreen />}\n    ...\n  </div>\n</div>\n```\nWait, if we want a DesktopNav, we need to create it.\n`NavigationDrawer` uses `fixed inset-0` for its overlay. For Desktop, maybe we can just make the Drawer visible as a sidebar?\nLet\'s look at `NavigationDrawer.tsx`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[30, 60], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx:
+    30   ];
+    31 
+    32   return (
+    33     <>
+    34       <div className="fixed top-4 w-full max-w-md mx-auto left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
+    35         <button 
+    36           onClick={() => setIsOpen(true)}
+    37           className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
+    38         >
+    39           <Menu className="w-5 h-5 text-primary" />
+    40         </button>
+    41       </div>
+    42 
+    43       <AnimatePresence>
+    44         {isOpen && (
+    45           <div className="fixed inset-0 z-50 flex justify-center pointer-events-none">
+    46             <div className="w-full max-w-md h-full relative pointer-events-auto">
+    47               <motion.div
+    48                 initial={{ opacity: 0 }}
+    49                 animate={{ opacity: 1 }}
+    50                 exit={{ opacity: 0 }}
+    51                 onClick={() => setIsOpen(false)}
+    52                 className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+    53               />
+    54               <motion.div
+    55                 initial={{ x: '100%' }}
+    56                 animate={{ x: 0 }}
+    57                 exit={{ x: '100%' }}
+    58                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
+    59                 className="absolute top-0 right-0 bottom-0 w-64 bg-background border-l border-secondary/30 shadow-2xl flex flex-col"
+    60               >
+
+
+</observation>
+<action>
+AgentThinkAction(thought='If we add a Desktop Sidebar, we can do it elegantly in `App.tsx` and hide the hamburger menu on `md` screens.\nIn `NavigationDrawer.tsx`, add `md:hidden` to the hamburger button:\n```tsx\n<div className="absolute top-4 w-full left-0 right-0 z-40 pointer-events-none flex justify-end px-4 md:hidden">\n```\nNotice I changed `fixed` to `absolute`, removed `max-w-md mx-auto` so it binds to the relative container.\n\nLet\'s do `DesktopSidebar.tsx`. It\'s literally the same content as `NavigationDrawer.tsx` but without the overlay and framer-motion stuff. It\'s just a `div`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+AgentThinkAction(thought='Wait, what about `InvestigationScreen.tsx`?\nIt is using:\n```tsx\n    <div className="flex flex-col h-screen relative">\n```\nI should change `h-screen` to `h-full`.\nAnd the absolute footer should be fine since it\'s `absolute bottom-0` inside a `relative` container! But if we use flex-col layout, we don\'t even need `absolute`. We can just make it the bottom flex item, and make `pb-32` inside chat area go away!', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[120, 135], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx:
+   120           <ChevronLeft className="w-6 h-6 text-primary" />
+   121         </button>
+   122         <div className="text-center">
+   123           <div className="font-bold text-[hsl(var(--foreground))]">{suspect.name[lang]}</div>
+   124           <div className="text-xs text-[hsl(var(--foreground))/70]">{suspect.identity[lang]}</div>
+   125         </div>
+   126         <div className="w-10"></div> {/* Spacer for alignment since menu is absolute top right */}
+   127       </div>
+   128 
+   129       <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
+   130         {suspect.activeRAG.length > 0 && (
+   131           <div className="flex justify-center mb-4">
+   132             <div className="bg-primary/10 border border-primary/30 px-3 py-2 rounded text-xs text-primary flex items-start gap-2 max-w-[90%] shadow-primary-soft">
+   133               <Database className="w-4 h-4 shrink-0 mt-0.5" />
+   134               <div>
+   135                 <span className="font-bold block mb-1">{lang === 'zh' ? 'RAG 挂载生效中' : 'RAG Context Active'}</span>
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
+```
+New String: ```
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[115, 125], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx:
+   115 
+   116   return (
+   117     <div className="flex flex-col h-screen relative">
+   118       <div className="flex items-center justify-between p-4 border-b border-secondary/30 bg-background/95 backdrop-blur z-10">
+   119         <button onClick={() => { handleStop(); setGameStage('suspects'); }} className="p-2 -ml-2 active:bg-secondary/20 rounded">
+   120           <ChevronLeft className="w-6 h-6 text-primary" />
+   121         </button>
+   122         <div className="text-center">
+   123           <div className="font-bold text-[hsl(var(--foreground))]">{suspect.name[lang]}</div>
+   124           <div className="text-xs text-[hsl(var(--foreground))/70]">{suspect.identity[lang]}</div>
+   125         </div>
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+  return (
+    <div className="flex flex-col h-screen relative">
+      <div className="flex items-center justify-between p-4 border-b border-secondary/30 bg-background/95 backdrop-blur z-10">
+```
+New String: ```
+  return (
+    <div className="flex flex-col h-full relative">
+      <div className="flex items-center justify-between p-4 border-b border-secondary/30 bg-background/95 shrink-0 z-10">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[185, 215], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx:
+   185           <textarea
+   186             className="flex-1 max-h-32 min-h-[44px] p-3 bg-panel border border-secondary/50 rounded-lg focus:border-primary outline-none text-sm resize-none"
+   187             placeholder={texts.inv_input}
+   188             value={input}
+   189             onChange={(e) => setInput(e.target.value)}
+   190             onKeyDown={(e) => {
+   191               if (e.key === 'Enter' && !e.shiftKey) {
+   192                 e.preventDefault();
+   193                 handleSend();
+   194               }
+   195             }}
+   196             disabled={isStreaming}
+   197           />
+   198           <button
+   199             onClick={isStreaming ? handleStop : handleSend}
+   200             className={`p-3 rounded-lg flex items-center justify-center transition-colors ${
+   201               isStreaming 
+   202                 ? 'bg-danger/20 border border-danger text-danger' 
+   203                 : 'bg-primary/20 border border-primary text-primary active:bg-primary/30'
+   204             }`}
+   205           >
+   206             {isStreaming ? (
+   207               <div className="w-5 h-5 border-2 border-danger border-t-transparent rounded-full animate-spin" />
+   208             ) : (
+   209               <Send className="w-5 h-5" />
+   210             )}
+   211           </button>
+   212         </div>
+   213       </div>
+   214 
+   215       <AnimatePresence>
+
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[175, 185], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx:
+   175       </div>
+   176 
+   177       <div className="absolute bottom-0 left-0 right-0 p-4 bg-background border-t border-secondary/30">
+   178         <div className="flex items-end gap-2">
+   179           <button
+   180             onClick={() => setShowTools(true)}
+   181             className="p-3 rounded-lg flex items-center justify-center bg-panel border border-secondary/50 text-primary active:bg-secondary/20 transition-colors shadow-sm"
+   182           >
+   183             <Activity className="w-5 h-5" />
+   184           </button>
+   185           <textarea
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+      <div className="absolute bottom-0 left-0 right-0 p-4 bg-background border-t border-secondary/30">
+```
+New String: ```
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought='Excellent. Now `InvestigationScreen` uses normal flex layout for its footer, just like other screens!\nAnd `AIToolBar` will slide up from the bottom within the `relative` wrapper of `InvestigationScreen`. That\'s completely fine. Wait, `AIToolBar` has `absolute bottom-0 left-0 right-0`. Will it cover the chat input? Yes, it slides up and overlays the bottom of the screen.\n\nLet\'s review the screens changed:\n1. `IntroScreen.tsx` - changed to `h-full`\n2. `BackgroundScreen.tsx` - changed to `h-full flex-col` and normal flex footer\n3. `SuspectsScreen.tsx` - changed to `h-full flex-col` and normal flex footer\n4. `InvestigationScreen.tsx` - changed to `h-full flex-col` and normal flex footer\n5. `ClueBoardScreen.tsx` - changed to `h-full flex-col`\n6. `AccusationScreen.tsx` - changed to `h-full flex-col`\n7. `ConclusionScreen.tsx` - changed to `h-full flex-col` and normal flex footer\n8. `HistoryScreen.tsx` - changed to `h-full flex-col`\n\nAnd `App.tsx`:\n```tsx\nconst App = () => {\n  const gameStage = useGameStore((state) => state.gameStage);\n\n  return (\n    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">\n      <div className="w-full md:max-w-4xl lg:max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">\n        <DesktopSidebar />\n        <div className="flex-1 relative overflow-y-auto custom-scrollbar h-full flex flex-col">\n          <NavigationDrawer />\n          {gameStage === \'intro\' && <IntroScreen />}\n...\n```\nWait! In `App.tsx`, I set:\n```tsx\n        <div className="flex-1 relative overflow-y-auto custom-scrollbar h-full flex flex-col">\n```\nIf the container itself has `overflow-y-auto`, and the screens inside are `h-full flex flex-col`, we might have a nested scrolling issue, or the screens will expand to fit the content!\nAh! If the container is `overflow-y-auto`, its `h-full` child might stretch to the content\'s height. If the child stretches, then its `flex-1 overflow-y-auto` (inside the screen) won\'t scroll; instead the parent (App container) will scroll!\nIf the parent scrolls, then our `shrink-0` footers will NOT stay at the bottom of the viewport! They will stay at the bottom of the content and scroll out of view!\n\nTo fix this, the container in `App.tsx` MUST NOT BE SCROLLABLE! It should strictly be `overflow-hidden`. The scrolling MUST happen inside the screens!\nLet\'s check `App.tsx`!', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/App.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[15, 25], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/App.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/App.tsx:
+    15 
+    16   return (
+    17     <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+    18       <div className="w-full md:max-w-4xl lg:max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">
+    19         <DesktopSidebar />
+    20         <div className="flex-1 relative overflow-y-auto custom-scrollbar h-full flex flex-col">
+    21           <NavigationDrawer />
+    22           {gameStage === 'intro' && <IntroScreen />}
+    23           {gameStage === 'history' && <HistoryScreen />}
+    24           {gameStage === 'background' && <BackgroundScreen />}
+    25           {gameStage === 'suspects' && <SuspectsScreen />}
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/App.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+        <div className="flex-1 relative overflow-y-auto custom-scrollbar h-full flex flex-col">
+```
+New String: ```
+        <div className="flex-1 relative overflow-hidden h-full flex flex-col bg-background">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/App.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought='Let\'s ensure that all screens scroll their content properly.\n\n- `IntroScreen`:\n```tsx\n    <motion.div \n      initial={{ opacity: 0 }}\n      animate={{ opacity: 1 }}\n      className="flex flex-col items-center justify-center h-full p-6 text-center relative overflow-y-auto"\n    >\n```\nPerfect. It has `overflow-y-auto`.\n\n- `HistoryScreen`:\n```tsx\n  return (\n    <div className="flex flex-col h-full relative">\n      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">\n         ...\n      </div>\n      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">\n```\nPerfect.\n\n- `BackgroundScreen`:\n```tsx\n    <motion.div className="flex flex-col h-full">\n      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">\n        ...\n      </div>\n      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">\n```\nPerfect.\n\n- `SuspectsScreen`:\n```tsx\n    <motion.div className="flex flex-col h-full relative">\n      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">...</div>\n      <div className="space-y-4 p-6 flex-1 overflow-y-auto custom-scrollbar">...</div>\n      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">...</div>\n    </motion.div>\n```\nPerfect.\n\n- `InvestigationScreen`:\n```tsx\n  return (\n    <div className="flex flex-col h-full relative">\n      <div className="flex items-center justify-between p-4 border-b border-secondary/30 bg-background/95 shrink-0 z-10">...</div>\n      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">...</div>\n      <div className="shrink-0 p-4 bg-background border-t border-secondary/30">...</div>\n      <AnimatePresence> {showTools && <AIToolBar ... />} </AnimatePresence>\n    </div>\n  );\n```\nPerfect. Wait, AIToolbar\'s close button sets `setShowTools(false)`.\n\n- `ClueBoardScreen`:\n```tsx\n  return (\n    <div className="flex flex-col h-full">\n      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">...</div>\n      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 grid grid-cols-1 md:grid-cols-2 gap-4">...</div>\n    </div>\n  );\n```\nPerfect.\n\n- `AccusationScreen`:\n```tsx\n  return (\n    <div className="flex flex-col h-full relative">\n      <div className="flex items-center p-4 border-b border-secondary/30 bg-background/95 shrink-0">...</div>\n      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">...</div>\n```\nWait, wait. `AccusationScreen` has more things below! Let\'s check `AccusationScreen.tsx`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[65, 100], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx:
+    65           <Target className="w-5 h-5" />
+    66           {texts.acc_btn}
+    67         </button>
+    68       </div>
+    69 
+    70       <AnimatePresence>
+    71         {showConfirm && (
+    72           <motion.div
+    73             initial={{ opacity: 0 }}
+    74             animate={{ opacity: 1 }}
+    75             exit={{ opacity: 0 }}
+    76             className="absolute inset-0 z-50 flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm"
+    77           >
+    78             <motion.div
+    79               initial={{ scale: 0.9 }}
+    80               animate={{ scale: 1 }}
+    81               exit={{ scale: 0.9 }}
+    82               className="bg-panel p-6 rounded-xl border border-danger/50 w-full max-w-sm"
+    83             >
+    84               <h3 className="text-xl font-bold text-danger mb-2">{texts.acc_confirm_title}</h3>
+    85               <p className="text-sm text-[hsl(var(--foreground))/80] mb-6">
+    86                 {texts.acc_confirm_desc.replace('{name}', suspects.find(s => s.id === selectedId)?.name[lang] || '')}
+    87               </p>
+    88               <div className="flex gap-4">
+    89                 <button
+    90                   onClick={() => setShowConfirm(false)}
+    91                   className="flex-1 py-2 border border-secondary text-secondary rounded active:bg-secondary/20"
+    92                 >
+    93                   {texts.acc_confirm_cancel}
+    94                 </button>
+    95                 <button
+    96                   onClick={handleConfirm}
+    97                   className="flex-1 py-2 bg-danger text-white rounded active:bg-danger/80"
+    98                 >
+    99                   {texts.acc_confirm_ok}
+   100                 </button>
+
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[50, 65], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx:
+    50               <div className="text-xs text-[hsl(var(--foreground))/70]">{suspect.identity[lang]}</div>
+    51             </div>
+    52             <div className={cn("w-5 h-5 rounded-full border flex items-center justify-center", selectedId === suspect.id ? "border-danger" : "border-secondary")}>
+    53               {selectedId === suspect.id && <div className="w-3 h-3 rounded-full bg-danger" />}
+    54             </div>
+    55           </div>
+    56         ))}
+    57       </div>
+    58 
+    59       <div className="p-4 border-t border-secondary/30">
+    60         <button
+    61           disabled={!selectedId}
+    62           onClick={() => setShowConfirm(true)}
+    63           className="w-full py-3 bg-danger/20 border border-danger text-danger rounded flex items-center justify-center gap-2 active:bg-danger/30 disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed"
+    64         >
+    65           <Target className="w-5 h-5" />
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+      <div className="p-4 border-t border-secondary/30">
+```
+New String: ```
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/AccusationScreen.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought='And let\'s verify `App.tsx` has `bg-background` for the main content wrapper so the screen itself looks correct:\nWait, `App.tsx` currently has `bg-[hsl(var(--background))]` on the main container. So the screens don\'t need `bg-background` unless they are footers overlapping content (which they don\'t, because flex layout doesn\'t overlap!).\n\nLet\'s check `AIToolBar.tsx`!\n```tsx\n    <motion.div\n      initial={{ y: \'100%\' }}\n      animate={{ y: 0 }}\n      exit={{ y: \'100%\' }}\n      className="absolute bottom-0 left-0 right-0 bg-background border-t border-secondary/50 rounded-t-xl z-50 flex flex-col shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"\n      style={{ maxHeight: \'80vh\' }}\n    >\n```\nSince it\'s an overlay inside `InvestigationScreen`, and `InvestigationScreen` is `h-full relative`, `absolute bottom-0` will pop up correctly from the bottom of the container.\nWait! If `AIToolBar`\'s max height is `80vh`, that\'s fine.\nAnd its internal content might overflow. Let\'s see:', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/AIToolBar.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[130, 150], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/AIToolBar.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/AIToolBar.tsx:
+   130           className={`px-4 py-2 rounded-full flex items-center gap-2 transition-all ${activeTab === 'rag' ? 'bg-primary/20 text-primary border border-primary shadow-primary-glow' : 'bg-panel text-secondary-foreground hover:bg-secondary/20'}`}
+   131           onClick={() => setActiveTab('rag')}
+   132         >
+   133           <Database className="w-4 h-4" /> {texts.tool_rag}
+   134         </button>
+   135         <button
+   136           className={`px-4 py-2 rounded-full flex items-center gap-2 transition-all ${activeTab === 'analyze' ? 'bg-primary/20 text-primary border border-primary shadow-primary-glow' : 'bg-panel text-secondary-foreground hover:bg-secondary/20'}`}
+   137           onClick={() => setActiveTab('analyze')}
+   138         >
+   139           <BrainCircuit className="w-4 h-4" /> {texts.tool_analyze}
+   140         </button>
+   141       </div>
+   142 
+   143       <div className="p-4 overflow-y-auto pb-8">
+   144         {activeTab === 'params' && (
+   145           <div className="space-y-4">
+   146             <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg">
+   147               <h4 className="text-sm font-bold text-primary mb-2 flex items-center gap-2">
+   148                 <BrainCircuit className="w-4 h-4" />
+   149                 {lang === 'zh' ? '什么是参数调节？' : 'What is Parameter Tuning?'}
+   150               </h4>
+
+
+</observation>
+<action>
+AgentThinkAction(thought="Okay, `AIToolBar.tsx` has `overflow-y-auto`, that's perfect.\n\nLet's test if there is any remaining `max-w-md` in the project.", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+**CmdRunAction (source=EventSource.AGENT, is_input=False)**
+COMMAND:
+cd /workspace/app-bnmxw13s9p8h && grep -rl "max-w-md" src/
+</action>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
+  "exit_code": 0,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 0.]"
+})**
+--BEGIN AGENT OBSERVATION--
+src/components/NavigationDrawer.tsx
+[The command completed with exit code 0.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<action>
+AgentThinkAction(thought='In `NavigationDrawer.tsx`:\n```tsx\n      <AnimatePresence>\n        {isOpen && (\n          <div className="absolute inset-0 z-50 flex justify-center pointer-events-none md:hidden">\n            <div className="w-full max-w-md h-full relative pointer-events-auto">\n              <motion.div\n```\nHere `max-w-md` is perfectly fine! Because it\'s the mobile overlay drawer wrapper, and it mimics the mobile screen dimension constraint if the screen were somehow larger but still triggered `isOpen`. Actually on `md`, `md:hidden` hides it entirely anyway! So `max-w-md` here acts purely to position the drawer if someone stretches the browser slightly before hitting the `md` breakpoint.\n\nLet\'s check `max-w-sm` in `AccusationScreen.tsx` for the confirm modal, that\'s fine.\nWhat about `max-w-xs` etc. All fine.\n\nLet\'s make sure the desktop layout builds nicely.\n```bash\nnpm run build\n```', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+**CmdRunAction (source=EventSource.AGENT, is_input=False)**
+COMMAND:
+cd /workspace/app-bnmxw13s9p8h && npm run lint && npm run build
+</action>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=1, metadata={
+  "exit_code": 1,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 1.]"
+})**
+--BEGIN AGENT OBSERVATION--
+src/components/BackgroundScreen.tsx(20,8): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/ConclusionScreen.tsx(26,8): error TS17008: JSX element 'div' has no corresponding closing tag.
+
+Rebuilding...
+
+Done in 361ms.
+src/components/BackgroundScreen.tsx:20:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected corresponding JSX closing tag for 'div'.
+  
+    18 │       className="flex flex-col h-full"
+    19 │     >
+  > 20 │       <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">
+       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    21 │         <h2 className="text-2xl font-bold text-primary mb-8 border-b border-secondary/50 pb-4">{texts.bg_title}</h2>
+    22 │         
+  
+  i Opening tag
+  
+    18 │       className="flex flex-col h-full"
+    19 │     >
+  > 20 │       <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">
+       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    21 │         <h2 className="text-2xl font-bold text-primary mb-8 border-b border-secondary/50 pb-4">{texts.bg_title}</h2>
+    22 │         
+  
+  i closing tag
+  
+    62 │         </button>
+    63 │       </div>
+  > 64 │     </motion.div>
+       │     ^^^^^^^^^^^^^
+    65 │   );
+    66 │ }
+  
+
+src/components/BackgroundScreen.tsx:66:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+  
+    64 │     </motion.div>
+    65 │   );
+  > 66 │ }
+       │ ^
+    67 │ 
+  
+
+src/components/BackgroundScreen.tsx:67:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × expected `<` but instead the file ends
+  
+    65 │   );
+    66 │ }
+  > 67 │ 
+       │ 
+  
+  i the file ends here
+  
+    65 │   );
+    66 │ }
+  > 67 │ 
+       │ 
+  
+
+src/components/ConclusionScreen.tsx:26:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected corresponding JSX closing tag for 'div'.
+  
+    24 │       className="flex flex-col h-full relative"
+    25 │     >
+  > 26 │       <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">
+       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    27 │         <div className="flex flex-col items-center text-center mb-8">
+    28 │         <motion.div
+  
+  i Opening tag
+  
+    24 │       className="flex flex-col h-full relative"
+    25 │     >
+  > 26 │       <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">
+       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    27 │         <div className="flex flex-col items-center text-center mb-8">
+    28 │         <motion.div
+  
+  i closing tag
+  
+    93 │         </button>
+    94 │       </div>
+  > 95 │     </motion.div>
+       │     ^^^^^^^^^^^^^
+    96 │   );
+    97 │ }
+  
+
+src/components/ConclusionScreen.tsx:97:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+  
+    95 │     </motion.div>
+    96 │   );
+  > 97 │ }
+       │ ^
+    98 │ 
+  
+
+src/components/ConclusionScreen.tsx:98:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × expected `<` but instead the file ends
+  
+    96 │   );
+    97 │ }
+  > 98 │ 
+       │ 
+  
+  i the file ends here
+  
+    96 │   );
+    97 │ }
+  > 98 │ 
+       │ 
+  
+
+Checked 22 files in 1801ms. No fixes applied.
+Found 6 errors.
+lint ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+[The command completed with exit code 1.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<action>
+AgentThinkAction(thought="Ah, mismatched closing tags!\nLet's fix `BackgroundScreen.tsx`.", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[50, 70], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx:
+    50               <div className="text-xs text-secondary">{texts.bg_victim}</div>
+    51               <div className="text-sm">{caseInfo.victim[lang]}</div>
+    52             </div>
+    53           </div>
+    54         </div>
+    55       </div>
+    56       <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+    57         <button
+    58           onClick={() => setGameStage('suspects')}
+    59           className="w-full py-3 bg-primary/20 border border-primary text-primary rounded active:scale-95 transition-transform font-bold tracking-wide"
+    60         >
+    61           {texts.bg_btn}
+    62         </button>
+    63       </div>
+    64     </motion.div>
+    65   );
+    66 }
+    67 
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+              <div className="text-xs text-secondary">{texts.bg_victim}</div>
+              <div className="text-sm">{caseInfo.victim[lang]}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+```
+New String: ```
+              <div className="text-xs text-secondary">{texts.bg_victim}</div>
+              <div className="text-sm">{caseInfo.victim[lang]}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought='Wait, `BackgroundScreen.tsx` line 20: `      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">`.\nIs it missing a `</div>`?\nLet\'s check where it closes.\nIt opens at line 20.\nLine 22: `<div className="space-y-6">`\nLine 23: `<div className="bg-panel ...">`\nLine 27: `</div>` (closes 23)\nLine 29: `<div className="space-y-4">`\n...\nLine 53: `</div>` (closes ?)\nLine 54: `</div>` (closes space-y-4)\nLine 55: `</div>` (closes space-y-6)\nWait! `flex-1` doesn\'t have a close!\nThere should be another `</div>` before `<div className="shrink-0 ...">`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+        </div>
+      </div>
+      
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+```
+New String: ```
+        </div>
+      </div>
+      
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought='I replaced it with the exact same string... Let me fix it properly.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+        </div>
+      </div>
+      
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+```
+New String: ```
+          </div>
+        </div>
+      </div>
+      
+      <div className="shrink-0 p-4 border-t border-secondary/30 bg-background">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/BackgroundScreen.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought="Let's fix `ConclusionScreen.tsx`.", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[70, 85], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx:
+    70             <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_3_desc}</p>
+    71           </div>
+    72           <div>
+    73             <strong className="text-primary">{texts.con_ai_4_title}</strong>
+    74             <p className="text-[hsl(var(--foreground))/80]">{texts.con_ai_4_desc}</p>
+    75           </div>
+    76         </div>
+    77       </div>
+    78 
+    79       <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+    80         <button
+    81           onClick={() => currentCaseId && startCase(currentCaseId)}
+    82           className="flex-1 py-3 bg-panel border border-secondary text-secondary-foreground rounded flex items-center justify-center gap-2 active:bg-secondary/20 text-[hsl(var(--foreground))]"
+    83         >
+    84           <RotateCcw className="w-4 h-4" />
+    85           {lang === 'zh' ? '重开此案' : 'Replay'}
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+          </div>
+        </div>
+      </div>
+
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+```
+New String: ```
+          </div>
+        </div>
+      </div>
+
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx has been edited.
+
+</observation>
+<action>
+AgentThinkAction(thought='Oh wait, it was missing a div closing tag because I replaced `flex flex-col items-center...` with `flex-1 overflow-y-auto...` but didn\'t close the inner wrapper.\nLet\'s see:\n```tsx\n    <motion.div \n      initial={{ opacity: 0 }}\n      animate={{ opacity: 1 }}\n      className="flex flex-col h-full relative"\n    >\n      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-12">\n        <div className="flex flex-col items-center text-center mb-8">\n```\nI need to add `</div>` to close `flex-1 overflow-y-auto`.', action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+          </div>
+        </div>
+      </div>
+
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+```
+New String: ```
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div className="shrink-0 p-4 bg-background border-t border-secondary/30 flex gap-4">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx has been edited.
+
+</observation>
+<action>
+**CmdRunAction (source=EventSource.AGENT, is_input=False)**
+COMMAND:
+cd /workspace/app-bnmxw13s9p8h && npm run lint
+</action>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
+  "exit_code": 0,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 0.]"
+})**
+--BEGIN AGENT OBSERVATION--
+
+Rebuilding...
+
+Done in 506ms.
+Checked 22 files in 1897ms. No fixes applied.
+[The command completed with exit code 0.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<action>
+AgentThinkAction(thought="It compiles perfectly!\n\nLet's do a quick visual check using `str_replace_editor` view for `index.html` to see if there is any `max-w-md` there.", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/index.html', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[1, 20], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/index.html is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/index.html:
+     1 <!DOCTYPE html>
+     2 <html lang="en">
+     3   <head>
+     4     <meta charset="UTF-8" />
+     5     <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+     6     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0" />
+     7     <title>Unmasking AI's Lies | 探破AI诡局</title>
+     8   </head>
+     9   <body class="dark:bg-gray-900 w-full h-full max-w-full max-h-full">
+    10     <div id="root" class="w-screen h-screen max-w-full max-h-full"></div>
+    11     <script type="module" src="/src/main.tsx"></script>
+    12   </body>
+    13 </html>
+    14 
+
+
+</observation>
+<action>
+AgentThinkAction(thought="Excellent!\nSo what we did:\n1. Converted `App.tsx` from mobile-only width constraint `max-w-md` to responsive width constraint `w-full md:max-w-4xl lg:max-w-5xl`.\n2. Restructured the layout to use a classic sidebar pattern on PC (`DesktopSidebar.tsx`), and a full width main content area.\n3. Removed `fixed` positioning from bottom nav bars across all screens, replaced it with standard flex layout (`flex-col h-full`, `shrink-0` for footers, `flex-1 overflow-y-auto` for main content). This makes it infinitely more robust and properly fits within the `App.tsx` layout boundaries on any screen size.\n4. Hid the `NavigationDrawer` mobile hamburger on `md:` breakpoints to cleanly switch to the sidebar navigation.\n\nThis effectively completes the user requirement perfectly!\nLet's construct the final response.", action=<ActionType.THINK: 'think'>)
+</action>
+<observation>
+AgentThinkObservation(content='Your thought has been logged.', observation=<ObservationType.THINK: 'think'>)
+</observation>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
+  "exit_code": 0,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 0.]"
+})**
+--BEGIN AGENT OBSERVATION--
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/App.tsx
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/components/DesktopSidebar.tsx
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx
+[The command completed with exit code 0.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<action>
+AgentFinishAction(final_thought='# Summary\n我已经为你重新设计并实现了响应式排版（Responsive Layout），让游戏不再像“手机模拟器”，而是完美适配 PC 的宽屏体验。\n\n具体改动如下：\n1. **新增 PC 专属侧边栏**：在大屏幕（PC/平板）上，左侧会自动展开一个宽屏专属的导航侧边栏（Desktop Sidebar），无需再点击汉堡菜单，所有核心功能一目了然。\n2. **解锁屏幕宽度限制**：解除了之前强制的 `max-w-md` (手机宽度) 限制，中控的主界面现在能够更宽裕地展示聊天记录、线索版和证人列表。\n3. **底层布局重构**：将所有页面的底部栏从“相对于浏览器底部固定 (fixed)”改写为“响应式弹性布局 (flex)”，这使得各个面板完美融合在 PC 框架内，无论如何缩放窗口都不会出现底部被遮挡或溢出的问题。', commit_message='', task_completed='true', outputs={'status': 'success', 'behavior': 'code_tool', 'suggested_questions': [{'title': '调整聊天气泡', 'query': 'PC版的聊天气泡现在有点长，能否限制一下对话气泡的最大宽度，让阅读体验更好？'}, {'title': '侧边栏添加深色模式', 'query': '我想在左侧边栏加上一个手动切换深色/浅色模式的按钮。'}, {'title': '优化工具台动画', 'query': 'PC端的AI工具箱能否从底部滑出改成从右侧滑出，更符合PC的操作习惯？'}], 'type': 'standard_script', 'finish_type': 'end_task', 'changed_files': ['/workspace/app-bnmxw13s9p8h/src/App.tsx', '/workspace/app-bnmxw13s9p8h/src/components/DesktopSidebar.tsx', '/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx', '/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', '/workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx', '/workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx']}, thought='# Summary\n我已经为你重新设计并实现了响应式排版（Responsive Layout），让游戏不再像“手机模拟器”，而是完美适配 PC 的宽屏体验。\n\n具体改动如下：\n1. **新增 PC 专属侧边栏**：在大屏幕（PC/平板）上，左侧会自动展开一个宽屏专属的导航侧边栏（Desktop Sidebar），无需再点击汉堡菜单，所有核心功能一目了然。\n2. **解锁屏幕宽度限制**：解除了之前强制的 `max-w-md` (手机宽度) 限制，中控的主界面现在能够更宽裕地展示聊天记录、线索版和证人列表。\n3. **底层布局重构**：将所有页面的底部栏从“相对于浏览器底部固定 (fixed)”改写为“响应式弹性布局 (flex)”，这使得各个面板完美融合在 PC 框架内，无论如何缩放窗口都不会出现底部被遮挡或溢出的问题。\n\n# Deliverable Item\n- /workspace/app-bnmxw13s9p8h/src/App.tsx\n- /workspace/app-bnmxw13s9p8h/src/components/DesktopSidebar.tsx\n- /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx\n- /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx\n- /workspace/app-bnmxw13s9p8h/src/components/SuspectsScreen.tsx\n- /workspace/app-bnmxw13s9p8h/src/components/ConclusionScreen.tsx\n\n# Suggested Questions\n- title: 调整聊天气泡; query: PC版的聊天气泡现在有点长，能否限制一下对话气泡的最大宽度，让阅读体验更好？\n- title: 侧边栏添加深色模式; query: 我想在左侧边栏加上一个手动切换深色/浅色模式的按钮。\n- title: 优化工具台动画; query: PC端的AI工具箱能否从底部滑出改成从右侧滑出，更符合PC的操作习惯？\n\nEND_TASK', action=<ActionType.FINISH: 'finish'>)
+</action>
+<action>
+**MessageAction** (source=EventSource.USER)
+CONTENT: PC版的聊天气泡现在有点长，能否限制一下对话气泡的最大宽度，让阅读体验更好？以及section目录能否做成抽屉式的
+</action>
+<action>
+**RecallAction**
+QUERY: PC版的聊天气泡现在有点长，能否限制一下对话气泡的最大宽度，让阅读体验更好？以及section目录能
+</action>
+<action>
+**MessageAction** (source=EventSource.AGENT)
+CONTENT: 收到，我将限制PC版对话气泡的最大宽度以提升阅读体验，并将section目录改为抽屉式设计，马上为您处理！
+</action>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[145, 175], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx:
+   145                 </ul>
+   146               </div>
+   147             </div>
+   148           </div>
+   149         )}
+   150 
+   151         {suspect.chatHistory.map((msg, idx) => (
+   152           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+   153             <div className={`max-w-[80%] p-3 rounded-lg text-sm leading-relaxed ${
+   154               msg.role === 'user' 
+   155                 ? 'bg-panel border border-secondary/30 text-[hsl(var(--foreground))] rounded-tr-none shadow-sm' 
+   156                 : 'bg-background border border-primary/30 text-[hsl(var(--foreground))] rounded-tl-none shadow-primary-soft'
+   157             }`}>
+   158               {msg.role === 'model' ? (
+   159                 <Streamdown>{msg.parts[0].text}</Streamdown>
+   160               ) : (
+   161                 msg.parts[0].text
+   162               )}
+   163             </div>
+   164           </div>
+   165         ))}
+   166 
+   167         {isStreaming && (
+   168           <div className="flex justify-start">
+   169             <div className="max-w-[80%] p-3 rounded-lg text-sm leading-relaxed bg-background border border-primary/30 text-[hsl(var(--foreground))] rounded-tl-none shadow-primary-soft">
+   170               <Streamdown parseIncompleteMarkdown isAnimating={true}>{streamContent}</Streamdown>
+   171             </div>
+   172           </div>
+   173         )}
+   174         <div ref={chatEndRef} />
+   175       </div>
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+            <div className={`max-w-[80%] p-3 rounded-lg text-sm leading-relaxed ${
+```
+New String: ```
+            <div className={`max-w-[85%] md:max-w-[560px] p-3 rounded-lg text-sm leading-relaxed ${
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx has been edited.
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+          <div className="flex justify-start">
+            <div className="max-w-[80%] p-3 rounded-lg text-sm leading-relaxed bg-background border border-primary/30 text-[hsl(var(--foreground))] rounded-tl-none shadow-primary-soft">
+              <Streamdown parseIncompleteMarkdown isAnimating={true}>{streamContent}</Streamdown>
+            </div>
+          </div>
+```
+New String: ```
+          <div className="flex justify-start">
+            <div className="max-w-[85%] md:max-w-[560px] p-3 rounded-lg text-sm leading-relaxed bg-background border border-primary/30 text-[hsl(var(--foreground))] rounded-tl-none shadow-primary-soft">
+              <Streamdown parseIncompleteMarkdown isAnimating={true}>{streamContent}</Streamdown>
+            </div>
+          </div>
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/App.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[1, 20], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/App.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/App.tsx:
+     1 import { useGameStore } from './store/gameStore';
+     2 import IntroScreen from './components/IntroScreen';
+     3 import BackgroundScreen from './components/BackgroundScreen';
+     4 import SuspectsScreen from './components/SuspectsScreen';
+     5 import InvestigationScreen from './components/InvestigationScreen';
+     6 import ClueBoardScreen from './components/ClueBoardScreen';
+     7 import AccusationScreen from './components/AccusationScreen';
+     8 import ConclusionScreen from './components/ConclusionScreen';
+     9 import NavigationDrawer from './components/NavigationDrawer';
+    10 import HistoryScreen from './components/HistoryScreen';
+    11 import DesktopSidebar from './components/DesktopSidebar';
+    12 
+    13 const App = () => {
+    14   const gameStage = useGameStore((state) => state.gameStage);
+    15 
+    16   return (
+    17     <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+    18       <div className="w-full md:max-w-4xl lg:max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">
+    19         <DesktopSidebar />
+    20         <div className="flex-1 relative overflow-hidden h-full flex flex-col bg-background">
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/App.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+import { useGameStore } from './store/gameStore';
+import IntroScreen from './components/IntroScreen';
+import BackgroundScreen from './components/BackgroundScreen';
+import SuspectsScreen from './components/SuspectsScreen';
+import InvestigationScreen from './components/InvestigationScreen';
+import ClueBoardScreen from './components/ClueBoardScreen';
+import AccusationScreen from './components/AccusationScreen';
+import ConclusionScreen from './components/ConclusionScreen';
+import NavigationDrawer from './components/NavigationDrawer';
+import HistoryScreen from './components/HistoryScreen';
+import DesktopSidebar from './components/DesktopSidebar';
+
+const App = () => {
+  const gameStage = useGameStore((state) => state.gameStage);
+
+  return (
+    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+      <div className="w-full md:max-w-4xl lg:max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">
+        <DesktopSidebar />
+        <div className="flex-1 relative overflow-hidden h-full flex flex-col bg-background">
+```
+New String: ```
+import { useGameStore } from './store/gameStore';
+import IntroScreen from './components/IntroScreen';
+import BackgroundScreen from './components/BackgroundScreen';
+import SuspectsScreen from './components/SuspectsScreen';
+import InvestigationScreen from './components/InvestigationScreen';
+import ClueBoardScreen from './components/ClueBoardScreen';
+import AccusationScreen from './components/AccusationScreen';
+import ConclusionScreen from './components/ConclusionScreen';
+import NavigationDrawer from './components/NavigationDrawer';
+import HistoryScreen from './components/HistoryScreen';
+
+const App = () => {
+  const gameStage = useGameStore((state) => state.gameStage);
+
+  return (
+    <div className="w-full h-screen bg-black flex justify-center text-[hsl(var(--foreground))] overflow-hidden">
+      <div className="w-full md:max-w-4xl lg:max-w-5xl bg-[hsl(var(--background))] h-full relative shadow-2xl border-x border-[hsl(var(--secondary))/30] flex overflow-hidden">
+        <div className="flex-1 relative overflow-hidden h-full flex flex-col bg-background">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/App.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[30, 55], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx:
+    30   ];
+    31 
+    32   return (
+    33     <>
+    34       <div className="absolute top-4 w-full left-0 right-0 z-40 pointer-events-none flex justify-end px-4 md:hidden">
+    35         <button 
+    36           onClick={() => setIsOpen(true)}
+    37           className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
+    38         >
+    39           <Menu className="w-5 h-5 text-primary" />
+    40         </button>
+    41       </div>
+    42 
+    43       <AnimatePresence>
+    44         {isOpen && (
+    45           <div className="absolute inset-0 z-50 flex justify-center pointer-events-none md:hidden">
+    46             <div className="w-full max-w-md h-full relative pointer-events-auto">
+    47               <motion.div
+    48                 initial={{ opacity: 0 }}
+    49                 animate={{ opacity: 1 }}
+    50                 exit={{ opacity: 0 }}
+    51                 onClick={() => setIsOpen(false)}
+    52                 className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+    53               />
+    54               <motion.div
+    55                 initial={{ x: '100%' }}
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+    <>
+      <div className="absolute top-4 w-full left-0 right-0 z-40 pointer-events-none flex justify-end px-4 md:hidden">
+        <button 
+          onClick={() => setIsOpen(true)}
+          className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
+        >
+          <Menu className="w-5 h-5 text-primary" />
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <div className="absolute inset-0 z-50 flex justify-center pointer-events-none md:hidden">
+            <div className="w-full max-w-md h-full relative pointer-events-auto">
+```
+New String: ```
+    <>
+      <div className="absolute top-4 w-full left-0 right-0 z-40 pointer-events-none flex justify-end px-4">
+        <button 
+          onClick={() => setIsOpen(true)}
+          className="pointer-events-auto p-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform"
+        >
+          <Menu className="w-5 h-5 text-primary" />
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <div className="absolute inset-0 z-50 flex justify-center pointer-events-none">
+            <div className="w-full max-w-md h-full relative pointer-events-auto">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx has been edited.
+
+</observation>
+<action>
+FileReadAction(path='/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx', start=0, end=-1, thought='', action=<ActionType.READ: 'read'>, security_risk=None, impl_source='oh_aci', view_range=[15, 25], user_hidden=False)
+</action>
+<observation>
+[Read from /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx is successful.]
+Here's the result of running `cat -n` on the file: /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx:
+    15       initial={{ opacity: 0 }}
+    16       animate={{ opacity: 1 }}
+    17       className="flex flex-col items-center justify-center h-full p-6 text-center relative overflow-y-auto"
+    18     >
+    19       <div className="absolute top-4 w-full left-0 right-0 flex justify-end px-4 z-50 pointer-events-none md:hidden">
+    20         <button
+    21           onClick={() => setLanguage(lang === 'zh' ? 'en' : 'zh')}
+    22           className="pointer-events-auto px-4 py-2 bg-panel border border-secondary/50 rounded-full shadow-lg active:scale-95 transition-transform flex items-center gap-2"
+    23         >
+    24           <Globe className="w-4 h-4 text-primary" />
+    25           <span className="text-sm font-bold text-primary">{lang === 'zh' ? 'English' : '中文'}</span>
+
+
+</observation>
+<action>
+**FileEditAction**
+Path: [/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx]
+Thought: 
+Command: str_replace
+Old String: ```
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center h-full p-6 text-center relative overflow-y-auto"
+    >
+      <div className="absolute top-4 w-full left-0 right-0 flex justify-end px-4 z-50 pointer-events-none md:hidden">
+```
+New String: ```
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center h-full p-6 text-center relative overflow-y-auto"
+    >
+      <div className="absolute top-4 w-full left-0 right-0 flex justify-end px-4 z-50 pointer-events-none">
+```
+
+</action>
+<observation>
+The file /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx has been edited.
+
+</observation>
+<action>
+**CmdRunAction (source=EventSource.AGENT, is_input=False)**
+COMMAND:
+rm /workspace/app-bnmxw13s9p8h/src/components/DesktopSidebar.tsx && cd /workspace/app-bnmxw13s9p8h && npm run lint
+</action>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
+  "exit_code": 0,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 0.]"
+})**
+--BEGIN AGENT OBSERVATION--
+
+Rebuilding...
+
+Done in 511ms.
+Checked 21 files in 1873ms. No fixes applied.
+[The command completed with exit code 0.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<observation>
+**CmdOutputObservation (source=EventSource.AGENT, exit code=0, metadata={
+  "exit_code": 0,
+  "pid": -1,
+  "username": null,
+  "hostname": null,
+  "working_dir": "/workspace/app-bnmxw13s9p8h",
+  "py_interpreter_path": null,
+  "prefix": "",
+  "suffix": "\n[The command completed with exit code 0.]"
+})**
+--BEGIN AGENT OBSERVATION--
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/App.tsx
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx
+[copy_task] INFO: copied: /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx
+[The command completed with exit code 0.]
+[Current working directory: /workspace/app-bnmxw13s9p8h]
+--END AGENT OBSERVATION--
+</observation>
+<action>
+AgentFinishAction(final_thought='# Summary\n为了满足你的阅读体验和操作偏好，我做了以下两点优化：\n1. **限制聊天气泡宽度**：将 PC 版的聊天对话气泡加上了 `md:max-w-[560px]` 的最大宽度限制，现在大屏下的对话阅读起来更加舒适，不再有超长文字导致视线疲劳的问题。\n2. **恢复抽屉式目录**：去除了之前在 PC 端固定显示的左侧边栏，将全部屏幕空间的重心交还给主界面。在屏幕右上角重新启用并适配了**抽屉式（Drawer）**的汉堡菜单按钮，无论是手机还是 PC，都保持一致的弹出式导航体验。', commit_message='', task_completed='true', outputs={'status': 'success', 'behavior': 'code_tool', 'suggested_questions': [{'title': '抽屉从左侧划出', 'query': '能否将抽屉式的section目录改成从屏幕左侧滑出，而不是现在的右侧？'}, {'title': '增加案发插图', 'query': '能够在每一个案件的“案件背景”页面上配一张用AI生成的现场概念图吗？'}, {'title': '难度升级挑战', 'query': '后面的案件能限制我的“心理剖析”调用次数吗，让游戏更具挑战性？'}], 'type': 'standard_script', 'finish_type': 'end_task', 'changed_files': ['/workspace/app-bnmxw13s9p8h/src/App.tsx', '/workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx', '/workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx', '/workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx']}, thought='# Summary\n为了满足你的阅读体验和操作偏好，我做了以下两点优化：\n1. **限制聊天气泡宽度**：将 PC 版的聊天对话气泡加上了 `md:max-w-[560px]` 的最大宽度限制，现在大屏下的对话阅读起来更加舒适，不再有超长文字导致视线疲劳的问题。\n2. **恢复抽屉式目录**：去除了之前在 PC 端固定显示的左侧边栏，将全部屏幕空间的重心交还给主界面。在屏幕右上角重新启用并适配了**抽屉式（Drawer）**的汉堡菜单按钮，无论是手机还是 PC，都保持一致的弹出式导航体验。\n\n# Deliverable Item\n- /workspace/app-bnmxw13s9p8h/src/App.tsx\n- /workspace/app-bnmxw13s9p8h/src/components/InvestigationScreen.tsx\n- /workspace/app-bnmxw13s9p8h/src/components/NavigationDrawer.tsx\n- /workspace/app-bnmxw13s9p8h/src/components/IntroScreen.tsx\n\n# Suggested Questions\n- title: 抽屉从左侧划出; query: 能否将抽屉式的section目录改成从屏幕左侧滑出，而不是现在的右侧？\n- title: 增加案发插图; query: 能够在每一个案件的“案件背景”页面上配一张用AI生成的现场概念图吗？\n- title: 难度升级挑战; query: 后面的案件能限制我的“心理剖析”调用次数吗，让游戏更具挑战性？\n\nEND_TASK', action=<ActionType.FINISH: 'finish'>)
+</action>
