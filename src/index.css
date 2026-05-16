@@ -1,0 +1,114 @@
+/* stylelint-disable */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light Mode - Classic Detective (Parchment & Ink) */
+    --background: 40 33% 96%;
+    --foreground: 220 20% 20%;
+    --panel: 0 0% 100%;
+    --primary: 35 60% 45%;
+    --secondary: 220 15% 40%;
+    --danger: 0 70% 50%;
+    --border: 40 20% 85%;
+    --radius: 0.5rem;
+    color-scheme: light;
+  }
+
+  .dark {
+    /* Dark Mode - Noir / Cyber (Slate & Gold) */
+    --background: 222 25% 10%;
+    --foreground: 210 20% 90%;
+    --panel: 222 25% 14%;
+    --primary: 35 80% 60%;
+    --secondary: 217 17% 35%;
+    --danger: 0 61% 48%;
+    --border: 217 25% 20%;
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 222 25% 10%;
+      --foreground: 210 20% 90%;
+      --panel: 222 25% 14%;
+      --primary: 35 80% 60%;
+      --secondary: 217 17% 35%;
+      --danger: 0 61% 48%;
+      --border: 217 25% 20%;
+      color-scheme: dark;
+    }
+  }
+
+  /* Fullscreen game base styles */
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    @apply bg-[hsl(var(--background))] text-[hsl(var(--foreground))] antialiased;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent text selection globally; override with [user-select:text] on React UI elements */
+  body * {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input, textarea {
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  .prose * {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+@layer utilities {
+  .text-shadow-glow {
+    text-shadow: 0 0 8px hsla(var(--primary) / 0.5);
+  }
+  
+  .shadow-primary-glow {
+    box-shadow: 0 0 10px hsla(var(--primary) / 0.2);
+  }
+  
+  .shadow-primary-soft {
+    box-shadow: 0 0 8px hsla(var(--primary) / 0.1);
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    height: 4px;
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: hsla(var(--primary) / 0.5);
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsla(var(--primary) / 0.8);
+  }
+}
